@@ -809,6 +809,10 @@ h4.label {
   outline: 2px dashed rgba(60, 100, 220, 0.35);
   outline-offset: 3px;
 }
+/* Pages sit against the fold (left page flush right, right page flush left), not centred
+   in their slot, so the spine edge lands on the fold line. */
+.sheet.booklet .slot:nth-child(odd) { justify-content: flex-end; }
+.sheet.booklet .slot:nth-child(even) { justify-content: flex-start; }
 .sheet .sig-label {
   position: absolute;
   bottom: 1mm; left: 0; right: 0;

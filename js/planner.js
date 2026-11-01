@@ -733,25 +733,48 @@
 
   // Split pages into signatures of `sheetsPerSig` sheets (0 = one booklet), pad each to a
   // multiple of 4, and lay out folded-sheet sides. Pages get fn-recto/fn-verso for the gutter.
-  function layoutBooklet(mount, pages, sheetsPerSig) {
+  // stacked=false: one folded sheet per landscape sheet (print flip on short edge).
+  // stacked=true:  two folded sheets per portrait sheet, one above the other — cut across the
+  //                middle, then fold & staple each half (print flip on long edge).
+  function layoutBooklet(mount, pages, sheetsPerSig, stacked) {
     var size = sheetsPerSig > 0 ? sheetsPerSig * 4 : pages.length || 4;
     var chunks = [];
     for (var i = 0; i < pages.length; i += size) chunks.push(pages.slice(i, i + size));
     var blanks = 0;
+    function labelFor(sheet, ci) {
+      if (chunks.length < 2) return;
+      var tag = document.createElement('span');
+      tag.className = 'sig-label';
+      tag.textContent = 'Booklet ' + (ci + 1) + ' of ' + chunks.length;
+      sheet.appendChild(tag);
+    }
     chunks.forEach(function (chunk, ci) {
       while (chunk.length % 4 !== 0) { chunk.push(blankPage()); blanks++; }
       chunk.forEach(function (p, i) { p.classList.add(i % 2 ? 'fn-verso' : 'fn-recto'); });
-      bookletOrder(chunk.length).forEach(function (pair, si) {
-        var sheet = makeSheet(chunk[pair[0]], chunk[pair[1]]);
-        if (si % 2) sheet.classList.add('booklet-back');
-        if (si === 0 && chunks.length > 1) {
-          var tag = document.createElement('span');
-          tag.className = 'sig-label';
-          tag.textContent = 'Booklet ' + (ci + 1) + ' of ' + chunks.length;
-          sheet.appendChild(tag);
-        }
-        mount.appendChild(sheet);
-      });
+      var sides = bookletOrder(chunk.length);   // [front, back, front, back, ...]
+      if (!stacked) {
+        sides.forEach(function (pair, si) {
+          var sheet = makeSheet(chunk[pair[0]], chunk[pair[1]]);
+          sheet.classList.add('booklet');
+          if (si % 2) sheet.classList.add('booklet-back');
+          if (si === 0) labelFor(sheet, ci);
+          mount.appendChild(sheet);
+        });
+        return;
+      }
+      // Pair folded sheets (top, bottom); an odd one out leaves the bottom half blank.
+      for (var k = 0; k < sides.length; k += 4) {
+        var top = [sides[k], sides[k + 1]];
+        var bot = sides[k + 2] ? [sides[k + 2], sides[k + 3]] : null;
+        [0, 1].forEach(function (side) {
+          var sheet = document.createElement('div');
+          sheet.className = 'sheet cut4 booklet booklet4' + (side ? ' booklet-back' : '');
+          var idx = top[side].concat(bot ? bot[side] : [null, null]);
+          idx.forEach(function (n) { sheet.appendChild(slotFor(n === null ? blankPage() : chunk[n])); });
+          if (k === 0 && side === 0) labelFor(sheet, ci);
+          mount.appendChild(sheet);
+        });
+      }
     });
     return { booklets: chunks.length, sheets: mount.querySelectorAll('.sheet').length / 2, blanks: blanks };
   }
@@ -771,7 +794,7 @@
     }
     if (!types.length && !hasInserts) { setStatus('Select at least one layout or add some inserts.'); return; }
 
-    if (tile === 'booklet') {
+    if (tile === 'booklet' || tile === 'booklet4') {
       // Booklet is inherently two-sided: page 1 is a leading blank (cover), spreads face.
       var bseq = buildDuplexOrder(types, start, end, inserts);
       if (hasInserts) {
@@ -783,9 +806,12 @@
       }
       var realB = bseq.filter(function (p) { return !p.classList.contains('blank-page'); }).length;
       var sigEl = document.getElementById('sheets-per-sig');
-      var info = layoutBooklet(mount, bseq, sigEl ? Math.max(0, parseInt(sigEl.value, 10) || 0) : 0);
+      var stacked = tile === 'booklet4';
+      var info = layoutBooklet(mount, bseq, sigEl ? Math.max(0, parseInt(sigEl.value, 10) || 0) : 0, stacked);
       setStatus('Booklet: ' + realB + ' planner pages → ' + info.booklets + ' booklet' + (info.booklets > 1 ? 's' : '') +
-        ', ' + info.sheets + ' sheets (' + info.blanks + ' blank padding). Print double-sided (flip on short edge), fold & staple at the center.');
+        ', ' + info.sheets + ' sheets (' + info.blanks + ' blank padding). ' + (stacked
+        ? 'Print double-sided (flip on long edge), cut across the middle, then fold & staple each half.'
+        : 'Print double-sided (flip on short edge), fold & staple at the center.'));
       return;
     }
 
@@ -1616,7 +1642,7 @@
     return el;
   }
   function applySizes(out, paper, tile) {
-    if (tile === '4up') {
+    if (tile === '4up' || tile === 'booklet4') {
       // Portrait sheet holds four pages in a 2×2 grid.
       var sheetW = paper.w, sheetH = paper.h;
       var slotW = sheetW / 2, slotH = sheetH / 2;
@@ -1652,7 +1678,7 @@
 
   // In tiling mode a paper is allowed based on the tiling mode chosen.
   function tileAllows(outKey, paperKey, mode) {
-    if (mode === '4up') return fourUp(SIZES[outKey], SIZES[paperKey]);
+    if (mode === '4up' || mode === 'booklet4') return fourUp(SIZES[outKey], SIZES[paperKey]);
     // 2-up: two pages fit on landscape paper, or same size (scaled down).
     return twoUp(SIZES[outKey], SIZES[paperKey]) || outKey === paperKey;
   }
@@ -1679,7 +1705,9 @@
     applySizes(out, paper || out, tile);
     if (printBtn) printBtn.disabled = !ok;
     if (note) {
-      if (ok && tile === 'booklet') {
+      if (ok && tile === 'booklet4') {
+        note.textContent = 'Booklet: four ' + outSel.value + ' pages per ' + paperSel.value + ' side — print double-sided (flip on long edge), cut across the middle, then fold & staple each half.';
+      } else if (ok && tile === 'booklet') {
         note.textContent = 'Booklet: ' + outSel.value + ' pages, two per ' + paperSel.value + ' landscape sheet — print double-sided (flip on short edge), fold & staple at the center.';
       } else if (ok && scaled) {
         note.textContent = 'Two ' + outSel.value + ' pages scaled onto one ' + paperSel.value + ' landscape sheet — print, then cut down the center.';
@@ -1862,7 +1890,7 @@
       }
       var sigWrap = document.getElementById('sig-wrap');
       var sigEl = document.getElementById('sheets-per-sig');
-      var syncSig = function () { if (sigWrap) sigWrap.hidden = tileOn() !== 'booklet'; };
+      var syncSig = function () { if (sigWrap) sigWrap.hidden = tileOn().indexOf('booklet') !== 0; };
       syncSig();
       if (sigEl) sigEl.addEventListener('change', run);
       if (tileEl) {
