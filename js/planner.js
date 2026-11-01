@@ -720,6 +720,42 @@
     }
   }
 
+  // Saddle-stitch imposition for n pages (n % 4 === 0): [left, right] page indexes per
+  // printed side, in print order (front, back, front, back, ...). Print duplex, flip on short edge.
+  function bookletOrder(n) {
+    var sides = [];
+    for (var k = 0; k < n / 4; k++) {
+      sides.push([n - 1 - 2 * k, 2 * k]);
+      sides.push([2 * k + 1, n - 2 - 2 * k]);
+    }
+    return sides;
+  }
+
+  // Split pages into signatures of `sheetsPerSig` sheets (0 = one booklet), pad each to a
+  // multiple of 4, and lay out folded-sheet sides. Pages get fn-recto/fn-verso for the gutter.
+  function layoutBooklet(mount, pages, sheetsPerSig) {
+    var size = sheetsPerSig > 0 ? sheetsPerSig * 4 : pages.length || 4;
+    var chunks = [];
+    for (var i = 0; i < pages.length; i += size) chunks.push(pages.slice(i, i + size));
+    var blanks = 0;
+    chunks.forEach(function (chunk, ci) {
+      while (chunk.length % 4 !== 0) { chunk.push(blankPage()); blanks++; }
+      chunk.forEach(function (p, i) { p.classList.add(i % 2 ? 'fn-verso' : 'fn-recto'); });
+      bookletOrder(chunk.length).forEach(function (pair, si) {
+        var sheet = makeSheet(chunk[pair[0]], chunk[pair[1]]);
+        if (si % 2) sheet.classList.add('booklet-back');
+        if (si === 0 && chunks.length > 1) {
+          var tag = document.createElement('span');
+          tag.className = 'sig-label';
+          tag.textContent = 'Booklet ' + (ci + 1) + ' of ' + chunks.length;
+          sheet.appendChild(tag);
+        }
+        mount.appendChild(sheet);
+      });
+    });
+    return { booklets: chunks.length, sheets: mount.querySelectorAll('.sheet').length / 2, blanks: blanks };
+  }
+
   function generate(types, start, end, tile, duplex, inserts) {
     guideFillers = tile === '4up';
     var mount = document.getElementById('pages');
@@ -734,6 +770,24 @@
       setStatus('Pick a start date on or before the end date.'); return;
     }
     if (!types.length && !hasInserts) { setStatus('Select at least one layout or add some inserts.'); return; }
+
+    if (tile === 'booklet') {
+      // Booklet is inherently two-sided: page 1 is a leading blank (cover), spreads face.
+      var bseq = buildDuplexOrder(types, start, end, inserts);
+      if (hasInserts) {
+        INSERT_KEYS.forEach(function (key) {
+          if (consumedInserts(types)[key]) return;
+          var n = inserts[key] || 0;
+          for (var i = 0; i < n; i++) { bseq.push(buildInsert(key)); }
+        });
+      }
+      var realB = bseq.filter(function (p) { return !p.classList.contains('blank-page'); }).length;
+      var sigEl = document.getElementById('sheets-per-sig');
+      var info = layoutBooklet(mount, bseq, sigEl ? Math.max(0, parseInt(sigEl.value, 10) || 0) : 0);
+      setStatus('Booklet: ' + realB + ' planner pages → ' + info.booklets + ' booklet' + (info.booklets > 1 ? 's' : '') +
+        ', ' + info.sheets + ' sheets (' + info.blanks + ' blank padding). Print double-sided (flip on short edge), fold & staple at the center.');
+      return;
+    }
 
     if (duplex) {
       if (tile === '4up') {
@@ -1541,7 +1595,8 @@
   // ---- paper / output sizing (portrait, mm) ----
   var SIZES = {
     Mini:   { w: 81,    h: 120 },
-    A6:     { w: 105,   h: 148 },
+    FieldNotes: { w: 89, h: 140 },
+    A6:    { w: 105,   h: 148 },
     A5:     { w: 148,   h: 210 },
     A4:     { w: 210,   h: 297 },
     A3:     { w: 297,   h: 420 },
@@ -1604,7 +1659,8 @@
 
   function validateSizes(outSel, paperSel, printBtn, note, tile) {
     var out = SIZES[outSel.value];
-    document.body.classList.toggle('size-mini', outSel.value === 'Mini');
+    document.body.classList.toggle('size-mini', outSel.value === 'Mini' || outSel.value === 'FieldNotes');
+    document.body.classList.toggle('size-fieldnotes', outSel.value === 'FieldNotes');
     // Disable paper options that can't hold the chosen planner size (given the mode).
     for (var i = 0; i < paperSel.options.length; i++) {
       var o = paperSel.options[i];
@@ -1617,13 +1673,15 @@
     }
     var paper = SIZES[paperSel.value];
     var printPaper = document.getElementById('print-paper');
-    if (printPaper) printPaper.textContent = paperSel.value + (tile === '2up' ? ' (landscape)' : '');
+    if (printPaper) printPaper.textContent = paperSel.value + (tile === '2up' || tile === 'booklet' ? ' (landscape)' : '');
     var scaled = tile === '2up' && outSel.value === paperSel.value && !twoUp(out, paper);
     var ok = !!paper && (tile ? tileAllows(outSel.value, paperSel.value, tile) : fits(out, paper));
     applySizes(out, paper || out, tile);
     if (printBtn) printBtn.disabled = !ok;
     if (note) {
-      if (ok && scaled) {
+      if (ok && tile === 'booklet') {
+        note.textContent = 'Booklet: ' + outSel.value + ' pages, two per ' + paperSel.value + ' landscape sheet — print double-sided (flip on short edge), fold & staple at the center.';
+      } else if (ok && scaled) {
         note.textContent = 'Two ' + outSel.value + ' pages scaled onto one ' + paperSel.value + ' landscape sheet — print, then cut down the center.';
       } else if (ok && tile === '4up') {
         note.textContent = 'Four ' + outSel.value + ' pages per ' + paperSel.value + ' sheet — print, then cut into quarters.';
@@ -1802,8 +1860,13 @@
         outSel.addEventListener('change', revalidate);
         paperSel.addEventListener('change', revalidate);
       }
+      var sigWrap = document.getElementById('sig-wrap');
+      var sigEl = document.getElementById('sheets-per-sig');
+      var syncSig = function () { if (sigWrap) sigWrap.hidden = tileOn() !== 'booklet'; };
+      syncSig();
+      if (sigEl) sigEl.addEventListener('change', run);
       if (tileEl) {
-        tileEl.addEventListener('change', function () { revalidate(); run(); });
+        tileEl.addEventListener('change', function () { syncSig(); revalidate(); run(); });
       }
       if (duplexEl) {
         duplexEl.addEventListener('change', function () { revalidate(); run(); });

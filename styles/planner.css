@@ -803,6 +803,20 @@ h4.label {
   border-top: 1px dashed #b9b0a0;
 }
 
+/* Booklet: back sides get the same screen-only indicator as duplex-back; label sorts the stack */
+.sheet.booklet-back {
+  box-shadow: 0 4px 14px rgba(0, 0, 180, 0.15);
+  outline: 2px dashed rgba(60, 100, 220, 0.35);
+  outline-offset: 3px;
+}
+.sheet .sig-label {
+  position: absolute;
+  bottom: 1mm; left: 0; right: 0;
+  text-align: center;
+  font-size: 5pt;
+  color: #999;
+}
+
 /* ---- Print ---- */
 @media print {
   body { background: #fff; }
@@ -827,7 +841,7 @@ h4.label {
   .sheet:last-child { page-break-after: auto; }
   .sheet .page { page-break-after: auto; }
   /* Remove screen-only back-sheet indicator */
-  .sheet.duplex-back { outline: none; box-shadow: none; }
+  .sheet.duplex-back, .sheet.booklet-back { outline: none; box-shadow: none; }
 }
 
 /* ============ New page types — control panel ============ */
@@ -1696,3 +1710,11 @@ body.theme-homebrew .win .box:not(.mood .box)::after { display: none; }
 body.theme-homebrew .win .box > .line { border-bottom: 1px dotted #c0ad6a; }
 body.theme-homebrew .win .box > .line::before { content: "> "; font-weight: 700; font-size: 8pt; color: #9c2b1b; }
 body.theme-homebrew.size-mini .win .box > .line::before { font-size: 6pt; }
+
+/* ============ Field Notes (89×140 mm, saddle-stitch) ============ */
+/* Reuses the Mini compact rules (body also carries .size-mini). No punch holes; ~5 mm extra
+   gutter on the fold side. Recto pages fold on the left, verso on the right (set by layoutBooklet). */
+body.size-fieldnotes .page::before { display: none; }
+body.size-fieldnotes .page { padding: 8mm 6mm; }
+body.size-fieldnotes .page.fn-recto { padding-left: 11mm; }
+body.size-fieldnotes .page.fn-verso { padding-right: 11mm; }
