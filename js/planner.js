@@ -1595,7 +1595,7 @@
   // ---- paper / output sizing (portrait, mm) ----
   var SIZES = {
     Mini:   { w: 81,    h: 120 },
-    FieldNotes: { w: 89, h: 140 },
+    FieldNotes: { w: 88.9, h: 139.7 },
     A6:    { w: 105,   h: 148 },
     A5:     { w: 148,   h: 210 },
     A4:     { w: 210,   h: 297 },
