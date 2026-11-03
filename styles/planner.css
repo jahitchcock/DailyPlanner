@@ -984,6 +984,17 @@ h4.label {
 
 /* ============ Insert pages ============ */
 
+/* ---- Intention examples ---- */
+.page.intent { flex-direction: column; }
+.intent-body { flex: 1; display: flex; flex-direction: column; }
+.intent-body h4.label { margin-top: 5mm; }
+.intent-body h4.label:first-child { margin-top: 2mm; }
+.intent-list { list-style: none; margin: 0; padding: 0; }
+.intent-list li { padding: 1.6mm 0 1.6mm 4mm; border-bottom: 1px solid var(--line); font-size: 9pt; position: relative; }
+.intent-list li::before { content: '\2022'; position: absolute; left: 0; color: var(--accent); }
+body.size-mini .intent-body h4.label { margin-top: 3mm; }
+body.size-mini .intent-list li { padding: 1mm 0 1mm 3mm; font-size: 6.5pt; }
+
 /* ---- Brain Dump ---- */
 .page.brain-dump { flex-direction: column; }
 .bd-lines { flex: 1; }

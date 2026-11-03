@@ -154,7 +154,8 @@
   // ---- orchestration ----
 
   var INSERT_KEYS = ['st-sheet', 'st-key', 'st-tree', 'st-loot', 'st-quest',
-                     'brain-dump', 'collections', 'sketch', 'expense-log', 'future-log', 'project', 'grid', 'dot-grid'];
+                     'brain-dump', 'collections', 'sketch', 'expense-log', 'future-log', 'project', 'grid', 'dot-grid',
+                     'intent-1', 'intent-2'];
 
   // ---- Skill Tree journal ----
 
@@ -474,6 +475,26 @@
   }
 
   // Inserts whose bodies depend on the selected branch set are filled after cloning.
+  // Canned "Today's Intention" examples, split across two pages.
+  var INTENT_GROUPS = {
+    'intent-1': [
+      ['Steadying & Grounding', ['Breathe first, respond second', 'Steady hands, steady mind', 'Anchored through the noise', 'Stillness before movement', 'Hold the line today']],
+      ['Overcoming the Fog', ['Action precedes motivation', 'Just the next right step', 'Momentum over perfection', 'Show up, even small', 'Clear the immediate path']]
+    ],
+    'intent-2': [
+      ['Home, Money & Erin', ['Be present, not just present-tense', 'Protect what matters most', 'Listen to understand, not fix', 'Lay one solid brick today', 'Build for our tomorrow']],
+      ['Execution & Control', ['Control what is mine to control', 'Finish what is in front of me', 'Focus narrow, strike true', 'Less friction, more traction']]
+    ]
+  };
+  function fillIntent(page, key) {
+    var html = '';
+    INTENT_GROUPS[key].forEach(function (g) {
+      html += '<h4 class="label">' + esc(g[0]) + '</h4><ul class="intent-list">';
+      g[1].forEach(function (t) { html += '<li>' + esc(t) + '</li>'; });
+      html += '</ul>';
+    });
+    page.querySelector('.intent-body').innerHTML = html;
+  }
   var INSERT_FILL = {
     'st-sheet': fillStSheet, 'st-key': fillStKey, 'st-tree': fillStTree,
     'st-loot': fillStLoot, 'st-quest': fillStQuest
@@ -481,6 +502,7 @@
   function buildInsert(key) {
     var page = clone(key).querySelector('.page');
     if (INSERT_FILL[key]) INSERT_FILL[key](page);
+    else if (INTENT_GROUPS[key]) fillIntent(page, key);
     return page;
   }
 
