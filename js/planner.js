@@ -155,7 +155,7 @@
 
   var INSERT_KEYS = ['st-sheet', 'st-key', 'st-tree', 'st-loot', 'st-quest',
                      'brain-dump', 'collections', 'sketch', 'expense-log', 'future-log', 'project', 'grid', 'dot-grid',
-                     'intent-1', 'intent-2'];
+                     'intent-1', 'intent-2', 'intent-3', 'intent-4'];
 
   // ---- Skill Tree journal ----
 
@@ -486,6 +486,14 @@
       ['Execution & Control', ['Control what is mine to control', 'Finish what is in front of me', 'Focus narrow, strike true', 'Less friction, more traction']]
     ]
   };
+  INTENT_GROUPS['intent-3'] = [['Rocket ISMs (1 of 2)', [
+    'Always raising our level of awareness.', 'Obsessed with finding a better way.', 'You’ll see it when you believe it.',
+    'The inches we need are everywhere around us.', 'Launch and learn.', 'Ignore the noise.',
+    'Every client. Every time.', 'Responding with a sense of urgency is the ante to play.']]];
+  INTENT_GROUPS['intent-4'] = [['Rocket ISMs (2 of 2)', [
+    'It’s not about who is right; it’s about what is right.', 'We are the “they.”', 'We’ll figure it out.',
+    'Innovation is rewarded. Execution is worshipped.', 'Numbers and money follow, they do not lead.', 'Simplicity is genius.',
+    'We eat our own dog food.', 'Do the right thing.']]];
   function fillIntent(page, key) {
     var html = '';
     INTENT_GROUPS[key].forEach(function (g) {
