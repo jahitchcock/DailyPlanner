@@ -470,7 +470,9 @@
       if (has('daily')) how.push('<b>Daily rhythm.</b> Morning: pick your priorities' + (has('weekly') ? ' from the week&rsquo;s Top 3' : '') + ' and fill the to-do list. ' + (has('thanks') ? 'Evening: write your gratitude.' : 'Evening: look at what got done.') + ' Move leftovers to tomorrow or drop them.');
       how.push('<b>Missed a day?</b> Skip it. Don&rsquo;t backfill; start fresh on today&rsquo;s page. A blank page isn&rsquo;t a failure.');
     }
-    how.push('<b>Binding.</b> After printing double-sided and cutting along the dashed lines, punch the holes at the grey guide dots.');
+    how.push(document.body.classList.contains('booklet-mode')
+      ? '<b>Binding.</b> After printing double-sided, cut along the dashed lines, stack the sheets in order, fold down the middle and staple on the fold.'
+      : '<b>Binding.</b> After printing double-sided and cutting along the dashed lines, punch the holes at the grey guide dots.');
 
     var pg = [];
     if (has('monthly')) pg.push('<b>Monthly.</b> The big picture. Put deadlines, trips and appointments on the calendar, write up to three Goals, and keep Notes for ideas you&rsquo;ll come back to.');
@@ -792,33 +794,31 @@
     return sides;
   }
 
-  // Split pages into signatures of `sheetsPerSig` sheets (0 = one booklet), pad each to a
-  // multiple of 4, and lay out folded-sheet sides. Pages get fn-recto/fn-verso for the gutter.
+  // Lay out prepared chunks. Each chunk is one stapled booklet: pad it to a multiple of
+  // 4, impose it with bookletOrder, and set fn-recto/fn-verso locally so the gutter lands
+  // on the fold. chunk = { pages: [...], label: string|null }; null gives "Booklet N of M".
   // stacked=false: one folded sheet per landscape sheet (print flip on short edge).
   // stacked=true:  two folded sheets per portrait sheet, one above the other — cut across the
   //                middle, then fold & staple each half (print flip on long edge).
-  function layoutBooklet(mount, pages, sheetsPerSig, stacked) {
-    var size = sheetsPerSig > 0 ? sheetsPerSig * 4 : pages.length || 4;
-    var chunks = [];
-    for (var i = 0; i < pages.length; i += size) chunks.push(pages.slice(i, i + size));
+  function imposeBookletChunks(mount, chunks, stacked) {
     var blanks = 0;
-    function labelFor(sheet, ci) {
-      if (chunks.length < 2) return;
-      var tag = document.createElement('span');
-      tag.className = 'sig-label';
-      tag.textContent = 'Booklet ' + (ci + 1) + ' of ' + chunks.length;
-      sheet.appendChild(tag);
-    }
     chunks.forEach(function (chunk, ci) {
-      while (chunk.length % 4 !== 0) { chunk.push(blankPage()); blanks++; }
-      chunk.forEach(function (p, i) { p.classList.remove('fn-recto', 'fn-verso'); p.classList.add(i % 2 ? 'fn-verso' : 'fn-recto'); });
-      var sides = bookletOrder(chunk.length);   // [front, back, front, back, ...]
+      while (chunk.pages.length % 4 !== 0) { chunk.pages.push(blankPage()); blanks++; }
+      chunk.pages.forEach(function (p, i) { p.classList.remove('fn-recto', 'fn-verso'); p.classList.add(i % 2 ? 'fn-verso' : 'fn-recto'); });
+      var sides = bookletOrder(chunk.pages.length);   // [front, back, front, back, ...]
+      function labelFor(sheet) {
+        if (chunks.length < 2) return;
+        var tag = document.createElement('span');
+        tag.className = 'sig-label';
+        tag.textContent = chunk.label || ('Booklet ' + (ci + 1) + ' of ' + chunks.length);
+        sheet.appendChild(tag);
+      }
       if (!stacked) {
         sides.forEach(function (pair, si) {
-          var sheet = makeSheet(chunk[pair[0]], chunk[pair[1]]);
+          var sheet = makeSheet(chunk.pages[pair[0]], chunk.pages[pair[1]]);
           sheet.classList.add('booklet');
           if (si % 2) sheet.classList.add('booklet-back');
-          if (si === 0) labelFor(sheet, ci);
+          if (si === 0) labelFor(sheet);
           mount.appendChild(sheet);
         });
         return;
@@ -831,8 +831,8 @@
           var sheet = document.createElement('div');
           sheet.className = 'sheet cut4 booklet booklet4' + (side ? ' booklet-back' : '');
           var idx = top[side].concat(bot ? bot[side] : [null, null]);
-          idx.forEach(function (n) { sheet.appendChild(slotFor(n === null ? blankPage() : chunk[n])); });
-          if (k === 0 && side === 0) labelFor(sheet, ci);
+          idx.forEach(function (n) { sheet.appendChild(slotFor(n === null ? blankPage() : chunk.pages[n])); });
+          if (k === 0 && side === 0) labelFor(sheet);
           mount.appendChild(sheet);
         });
       }
@@ -840,11 +840,47 @@
     return { booklets: chunks.length, sheets: mount.querySelectorAll('.sheet').length / 2, blanks: blanks };
   }
 
+  // Plain sequential chunking for the planner, which has no section metadata.
+  function layoutBooklet(mount, pages, sheetsPerSig, stacked) {
+    var size = sheetsPerSig > 0 ? sheetsPerSig * 4 : pages.length || 4;
+    var chunks = [];
+    for (var i = 0; i < pages.length; i += size) chunks.push({ pages: pages.slice(i, i + size), label: null });
+    return imposeBookletChunks(mount, chunks, stacked);
+  }
+
+  // Pocket Dungeon: pack whole units into booklets, at most `sheetsPerSig` sheets each
+  // (0 = no cap). An oversized unit becomes its own booklet rather than being split, so
+  // a dungeon or rulebook chapter never straddles a staple. Plan = [{label, units:[
+  // {label, pages:[]}]}]; filler pads each booklet to a whole sheet.
+  function groupedBookletChunks(plan, sheetsPerSig, makeFiller) {
+    var cap = sheetsPerSig > 0 ? sheetsPerSig * 4 : 0;
+    var chunks = [];
+    plan.forEach(function (g) {
+      var parts = [], cur = { pages: [], label: g.label };
+      g.units.forEach(function (u) {
+        if (cur.pages.length && cap && cur.pages.length + u.pages.length > cap) {
+          parts.push(cur);
+          cur = { pages: [], label: g.label };
+        }
+        u.pages.forEach(function (p) { cur.pages.push(p); });
+      });
+      if (cur.pages.length) parts.push(cur);
+      parts.forEach(function (part, i) {
+        chunks.push({ pages: part.pages, label: parts.length > 1 ? part.label + ' ' + (i + 1) + ' of ' + parts.length : part.label });
+      });
+    });
+    chunks.forEach(function (c) {
+      while (c.pages.length % 4 !== 0) c.pages.push(makeFiller ? makeFiller() : blankPage());
+    });
+    return chunks;
+  }
+
   function generate(types, start, end, tile, duplex, inserts) {
     guideFillers = tile === '4up';
     var mount = document.getElementById('pages');
     mount.innerHTML = '';
     document.body.classList.toggle('duplex-mode', !!duplex);
+    document.body.classList.toggle('booklet-mode', /^booklet/.test(tile || ''));   // cut/fold/staple: no punch dots
     var help = document.getElementById('assembly');
     if (help) help.hidden = !(duplex && tile === '2up');
 
@@ -979,12 +1015,22 @@
   // date/spread logic. Returns a short description of the physical result.
   // `makeFiller` (optional) builds one padding page; it is called while the pages are still
   // mounted, so it may measure. Pages are rounded up to what the sheet layout needs.
-  function layoutPages(mount, pages, tile, duplex, makeFiller) {
+  // `plan` (optional) carries Pocket Dungeon's logical sections so stapled booklets can
+  // be grouped by use instead of sliced blind at the sheet count.
+  function layoutPages(mount, pages, tile, duplex, makeFiller, plan) {
     var about = aboutPage();
     mount.appendChild(about);
     pages.push(about);
-    if (makeFiller) {
-      var per = tile === 'booklet' || tile === 'booklet4' ? 4 : duplex && tile === '4up' ? 8 :
+    var booklet = tile === 'booklet' || tile === 'booklet4';
+    var grouped = booklet && plan && plan.length;
+    if (grouped) {
+      // The colophon belongs at the end of the last booklet, not in one of its own.
+      var lastGroup = plan[plan.length - 1];
+      lastGroup.units[lastGroup.units.length - 1].pages.push(about);
+      lastGroup.to = pages.length;
+    }
+    if (makeFiller && !booklet) {
+      var per = duplex && tile === '4up' ? 8 :
         duplex && tile === '2up' ? 4 : tile === '4up' ? 4 : tile || duplex ? 2 : 1;
       while (pages.length % per !== 0) pages.push(makeFiller());
     }
@@ -993,10 +1039,18 @@
     if (help) help.hidden = !(duplex && tile === '2up');
     mount.innerHTML = '';
     _fillerIdx = 0;
-    if (tile === 'booklet' || tile === 'booklet4') {
+    if (booklet) {
       var sigEl = document.getElementById('sheets-per-sig');
-      var info = layoutBooklet(mount, pages, sigEl ? Math.max(0, parseInt(sigEl.value, 10) || 0) : 0, tile === 'booklet4');
+      var cap = sigEl ? Math.max(0, parseInt(sigEl.value, 10) || 0) : 0;
+      // Padding pages are built while mounted so they can measure; detach them before
+      // imposing, otherwise they would print loose as well as inside a booklet.
+      var chunks = grouped ? groupedBookletChunks(plan, cap, makeFiller) : null;
+      mount.innerHTML = '';
+      var info = grouped
+        ? imposeBookletChunks(mount, chunks, tile === 'booklet4')
+        : layoutBooklet(mount, pages, cap, tile === 'booklet4');
       return info.sheets + ' sheets as ' + info.booklets + ' booklet' + (info.booklets > 1 ? 's' : '') +
+        (grouped ? ' grouped by section' : '') +
         (tile === 'booklet4' ? ' (duplex, flip long edge; cut, fold & staple)' : ' (duplex, flip short edge; fold & staple)');
     }
     if (duplex && tile === '4up') {
@@ -2001,8 +2055,8 @@
       var run = function () {
         if (activeTab === 'dungeon' && global.PocketDungeon) {
           var mount = document.getElementById('pages');
-          global.PocketDungeon.generate(mount, function (pages, makeFiller) {
-            return layoutPages(mount, pages, tileOn(), !!(duplexEl && duplexEl.checked), makeFiller);
+          global.PocketDungeon.generate(mount, function (pages, makeFiller, plan) {
+            return layoutPages(mount, pages, tileOn(), !!(duplexEl && duplexEl.checked), makeFiller, plan);
           }, setStatus);
           return;
         }

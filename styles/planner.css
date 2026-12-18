@@ -1397,6 +1397,14 @@ body.size-mini .page::before {
   print-color-adjust: exact;
 }
 
+/* Booklets are cut, folded and stapled, never punched: no guide dots, and the 19 mm punch
+   margin becomes a 9 mm gutter on the fold side (recto folds left, verso right; layoutBooklet).
+   Listed after the duplex rules so it wins the specificity tie. Field Notes keeps its own. */
+body.size-mini.booklet-mode:not(.size-fieldnotes) #pages .page::before { display: none; }
+body.size-mini.booklet-mode:not(.size-fieldnotes) #pages .page { padding: 6mm; }
+body.size-mini.booklet-mode:not(.size-fieldnotes) #pages .page.fn-recto { padding-left: 9mm; }
+body.size-mini.booklet-mode:not(.size-fieldnotes) #pages .page.fn-verso { padding-right: 9mm; }
+
 /* Skill Tree journal — Mini */
 body.size-mini .st-lvl { margin: 1mm 0; gap: 2mm; }
 body.size-mini .st-lvl-box { height: 9mm; }

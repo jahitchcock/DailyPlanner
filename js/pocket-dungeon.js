@@ -1377,40 +1377,70 @@
     return ch;
   }
 
+  // Print order: rules + hero to start, active play in the middle, lookup material at
+  // the back, writing pages last. `units` are the natural boundaries when a group is
+  // too big for one stapled booklet (one dungeon, one rulebook chapter, one table).
+  var PD_GROUPS = [
+    { key: 'start', label: 'Start Here' },
+    { key: 'adventure', label: 'Adventure' },
+    { key: 'reference', label: 'Reference' },
+    { key: 'extras', label: 'Notes & Extras' }
+  ];
+
   function generate(mount, layout, setStatus) {
     mount.innerHTML = '';
     _diceHelped = false;
     _gutter = /^booklet/.test(($('tile') || {}).value || '');
+    document.body.classList.toggle('booklet-mode', _gutter);   // measure with the booklet margins (no punch strip)
     var pg = state.pages, prof = PROFS[state.prof];
-    var pages = [];
-    function add(p) { mount.appendChild(p); pages.push(p); }
-    if (pg.hero) add(heroPage());
-    if (pg.gear) add(gearPage());
-    if (pg.tracker) add(trackerPage());
-    for (var di0 = 0; di0 < state.dice; di0++) pages.push(dicePage(mount, di0));
-    if (pg.dungen) pages = pages.concat(flow(mount, 'DUN-GEN Tables', 'pd-dungen', dungenBlocks()));
-    // Adventures: one dungeon (chosen package), the whole tier, or the full 13-dungeon campaign.
+    var units = { start: [], adventure: [], reference: [], extras: [] };
+    function unit(group, label, pages) {
+      if (!pages || !pages.length) return;
+      pages.forEach(function (p) { mount.appendChild(p); });
+      units[group].push({ label: label, pages: pages });
+    }
+    function one(group, label, p) { unit(group, label, [p]); }
+
+    // Start here: the short rules and the hero sheet you keep in front of you.
+    if (pg.rules) unit('start', 'How to Play', flow(mount, 'How to Play', 'pd-rules', ruleBlocks()));
+    if (pg.hero) one('start', 'Hero', heroPage());
+    if (pg.gear) one('start', 'Trappings', gearPage());
+    if (pg.tracker) one('start', 'HP/AP Tracker', trackerPage());
+    // Active play: the path checklist, then one self-contained block per dungeon.
     var dungeons = adventureList();
-    if (dungeons.length > 1) pages = pages.concat(flow(mount, 'Adventure Path', 'pd-path', pathBlocks(dungeons)));
+    if (dungeons.length > 1) unit('adventure', 'Adventure Path', flow(mount, 'Adventure Path', 'pd-path', pathBlocks(dungeons)));
     dungeons.forEach(function (di) {
       var sub = dungeons.length > 1 ? (PACKAGES[di].tier && PACKAGES[di].tier !== 9 ? 'Tier ' + PACKAGES[di].tier : 'Quest') + ' \u00b7 ' + PACKAGES[di].name : '';
-      if (PACKAGES[di].quest) pages = pages.concat(flow(mount, 'Quest \u00b7 ' + PACKAGES[di].quest.name, 'pd-quest', questBlocks(PACKAGES[di].quest)));
-      if (pg.log) add(logPage(di, state.blank && dungeons.length === 1));
-      for (var i = 0; i < state.maps; i++) pages.push(mapPage(mount, i, sub));
+      var block = [];
+      if (PACKAGES[di].quest) block = block.concat(flow(mount, 'Quest \u00b7 ' + PACKAGES[di].quest.name, 'pd-quest', questBlocks(PACKAGES[di].quest)));
+      if (pg.log) block.push(logPage(di, state.blank && dungeons.length === 1));
+      for (var i = 0; i < state.maps; i++) block.push(mapPage(mount, i, sub));
+      unit('adventure', PACKAGES[di].name, block);
     });
-    if (pg.prof) pages = pages.concat(flow(mount, state.blank ? 'Profession' : prof.name, 'pd-prof', profBlocks()));
-    if (pg.spells && (state.blank || prof.spells)) pages = pages.concat(flow(mount, 'Spells', 'pd-spells', spellBlocks()));
-    if (pg.treasure) pages = pages.concat(flow(mount, 'Treasure', 'pd-treasure', treasureBlocks()));
-    if (state.tome && EXP.TOME) pages = pages.concat(flow(mount, 'Tome of Equipment', 'pd-tome', tomeBlocks()));
-    if (pg.rules) pages = pages.concat(flow(mount, 'How to Play', 'pd-rules', ruleBlocks()));
+    // Lookup material: every table and reference together at the back of the book.
+    for (var di0 = 0; di0 < state.dice; di0++) one('reference', 'Dice Table ' + (di0 + 1), dicePage(mount, di0));
+    if (pg.dungen) unit('reference', 'DUN-GEN Tables', flow(mount, 'DUN-GEN Tables', 'pd-dungen', dungenBlocks()));
+    if (pg.prof) unit('reference', state.blank ? 'Profession' : prof.name, flow(mount, state.blank ? 'Profession' : prof.name, 'pd-prof', profBlocks()));
+    if (pg.spells && (state.blank || prof.spells)) unit('reference', 'Spells', flow(mount, 'Spells', 'pd-spells', spellBlocks()));
+    if (pg.treasure) unit('reference', 'Treasure', flow(mount, 'Treasure', 'pd-treasure', treasureBlocks()));
+    if (state.tome && EXP.TOME) unit('reference', 'Tome of Equipment', flow(mount, 'Tome of Equipment', 'pd-tome', tomeBlocks()));
     if (pg.book) bookChapters().forEach(function (ch) {
-      pages = pages.concat(flow(mount, ch[0], 'pd-book', ch[1]));
+      unit('reference', ch[0], flow(mount, ch[0], 'pd-book', ch[1]));
     });
-    EXTRA_KEYS.forEach(function (k) { for (var i = 0; i < state[k]; i++) pages.push(extraPage(mount, k)); });
+
+    EXTRA_KEYS.forEach(function (k) { for (var i = 0; i < state[k]; i++) one('extras', FILLERS[k], extraPage(mount, k)); });
+
+    var pages = [], plan = [];
+    PD_GROUPS.forEach(function (g) {
+      if (!units[g.key].length) return;
+      var from = pages.length;
+      units[g.key].forEach(function (u) { u.pages.forEach(function (p) { pages.push(p); }); });
+      plan.push({ key: g.key, label: g.label, units: units[g.key], from: from, to: pages.length });
+    });
     if (!pages.length) { mount.innerHTML = ''; setStatus('Pick at least one Pocket Dungeon page.'); return; }
     var n = pages.length;
     // Leftover slots on the last sheet get the chosen filler (dice tables by default).
-    var how = layout(pages, function () { var f = extraPage(mount, state.filler); f.setAttribute('data-filler', '1'); return f; });
+    var how = layout(pages, function () { var f = extraPage(mount, state.filler); f.setAttribute('data-filler', '1'); return f; }, plan);
     var h = hero();
     setStatus('Pocket Dungeon: ' + n + ' page' + (n > 1 ? 's' : '') + ' \u2192 ' + how + '.' +
       (h.errors.length && !state.blank ? ' Hero check: ' + h.errors.join(' ') : '') + ' Use Print to save as PDF.');
