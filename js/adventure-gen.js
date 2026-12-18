@@ -197,6 +197,8 @@
 
     // 3. boss
     var id = opts.villain || makeBossIdentity(r, c, tags, tier);
+    // a lieutenant must never share the villain's name ("Morwen, Morwen's Hand")
+    for (var ln = 0; ln < 8 && opts.lieutenantOf && id.short === opts.lieutenantOf.short; ln++) id = makeBossIdentity(r, c, tags, tier);
     var boss = { short: id.short, title: id.title, full: id.full };
     if (opts.lieutenantOf) {
       boss.title = expand(r.pick(G.lieutenant), { villain: opts.lieutenantOf }, G, r);

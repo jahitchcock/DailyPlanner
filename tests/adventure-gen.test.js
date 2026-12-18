@@ -150,5 +150,15 @@ test('chains: right length, rising tier capped at 3, villain is the last boss', 
   r.quests.slice(0, 4).forEach(function (q) { assert.ok(q.intro.indexOf(r.patron) !== -1 || q.setup.join(' ').indexOf(r.patron) !== -1); });
 });
 
+test('chains: no lieutenant shares the villain\'s name', function () {
+  for (var s = 0; s < 1500; s++) {
+    var r = AG.generate(AG.encode(s * 7919, 1, 'normal', 5), CONTENT);
+    r.quests.slice(0, -1).forEach(function (q) {
+      assert.ok(q.m[3][0].indexOf(r.villain) !== 0, 'seed ' + s * 7919 + ': ' + q.m[3][0]);
+      assert.ok(q.name.indexOf(r.villain) === -1, 'seed ' + s * 7919 + ': ' + q.name);
+    });
+  }
+});
+
 module.exports = { test: test, AG: AG, assert: assert, fs: fs, path: path };
 process.on('exit', function () { if (failures) { console.log(failures + ' failed'); process.exitCode = 1; } });
