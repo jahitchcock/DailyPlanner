@@ -1,0 +1,8 @@
+[
+  { "id": "flood", "tags": ["water"], "from": [15, 20],
+    "text": "From room {from} on the floor is flooded: Movement \u22121 (minimum 1) for you and every monster without Swim." },
+  { "id": "cold", "tags": ["undead", "underground"], "from": [15, 20, 25],
+    "text": "From room {from} on a grave chill settles: at the start of each round roll d6; on 1 lose {dmg} HP (ignores armor)." },
+  { "id": "smoke", "tags": ["humanoid", "wild"], "from": [10, 20],
+    "text": "From room {from} on smoke fills the halls: ranged attacks beyond R2 miss on an attack roll of 1." }
+]

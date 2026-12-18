@@ -1,0 +1,14 @@
+[
+  { "id": "destroy", "targets": [{ "one": "ward stone", "many": "ward stones" }, { "one": "war engine", "many": "war engines", "tags": ["humanoid"] }],
+    "goal": "destroy the {n} {target.many}, then defeat {boss.short}.",
+    "rule": "Destroying a {target.one} takes your whole turn in its room once no monsters remain.",
+    "payoff": "Each {target.one} still standing when you reach room 30 gives {boss.short} +{payDef} Def.",
+    "bonus": ["destroy every {target.one} without resting and earn {gold} gold.", "finish with full HP and the patron adds {gold} gold."],
+    "room": ["A {target.one}, guarded.", "A {target.one}. +1 {m2} in this room."] },
+  { "id": "collect", "targets": [{ "one": "relic shard", "many": "relic shards" }, { "one": "rune key", "many": "rune keys" }],
+    "goal": "recover the {n} {target.many} and defeat {boss.short}.",
+    "rule": "Pick up a {target.one} after combat; each fills one inventory slot.",
+    "payoff": "{boss.short} loses {payHp} Max HP for each {target.one} you carry into room 30.",
+    "bonus": ["bring every {target.one} home for {gold} gold.", "carry no other loot out and the patron pays {gold} gold."],
+    "room": ["A {target.one} in a trapped chest (roll the trap).", "A {target.one}, held by a {m3}."] }
+]

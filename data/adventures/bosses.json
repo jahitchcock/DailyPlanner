@@ -1,0 +1,14 @@
+[
+  { "id": "lich", "tags": ["undead", "holy"], "names": ["Morwen", "Vaskar", "Aldric"],
+    "titles": ["the Lich Queen", "the Bone Tyrant", "the Forgotten King"], "r": 4, "m": 1,
+    "abilities": [{ "t": "raises a {m1} adjacent." }, { "t": "finger of death (R{range} D{dmg})." },
+                  { "t": "drains 3 HP (ignores armor) and heals that much.", "minTier": 2 }] },
+  { "id": "chief", "tags": ["humanoid"], "names": ["Grishnak", "Snagtooth", "Red Hallard"],
+    "titles": ["the Goblin Chief", "the Warlord", "the Bandit King"], "r": 1, "m": 2,
+    "abilities": [{ "t": "war horn; a {m1} arrives adjacent." }, { "t": "throws a spear (R{range} D{dmg})." },
+                  { "t": "cleave: also hits every square next to you.", "minTier": 2 }] },
+  { "id": "hag", "tags": ["beast", "water", "cult"], "names": ["Mother Grell", "Old Nan Sallow", "the Reed Witch"],
+    "titles": ["the Swamp Hag", "of the Black Pool", "the Frog Mother"], "r": 3, "m": 1,
+    "abilities": [{ "t": "curse \u2014 \u22121 damage on your next hit." }, { "t": "hurls bog-fire (R{range} D{dmg})." },
+                  { "t": "summons a {m2} adjacent.", "minTier": 2 }] }
+]

@@ -1,0 +1,14 @@
+[
+  { "id": "crypt", "name": "Haunted Crypt", "tags": ["undead", "underground", "holy"],
+    "places": ["the Crypt of Saint Aldra", "the Barrow of Nine Kings", "the Whispering Ossuary"],
+    "lairs": ["the Royal Tomb", "the Bone Throne", "the Sealed Sepulchre"],
+    "flavor": ["Candle stubs line every niche, and some of them are still warm.", "The air tastes of dust and old incense."] },
+  { "id": "warren", "name": "Goblin Warren", "tags": ["humanoid", "underground", "wild"],
+    "places": ["the Redcap Warrens", "the Gnawbone Tunnels", "Fivefingers Hill"],
+    "lairs": ["the Chief's Midden", "the Throne of Junk", "the Great Firepit"],
+    "flavor": ["Crude drawings of very large goblins cover the walls.", "Somewhere ahead, a drum keeps losing the beat."] },
+  { "id": "swamp", "name": "Sunken Temple", "tags": ["beast", "water", "wild", "cult"],
+    "places": ["the Drowned Abbey", "the Temple of the Green Mother", "Saltmere Sanctum"],
+    "lairs": ["the Flooded Altar", "the Lily Throne", "the Black Pool"],
+    "flavor": ["Every step disturbs something that swims away.", "Frogs fall silent all at once when you enter."] }
+]

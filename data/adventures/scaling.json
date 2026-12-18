@@ -1,0 +1,19 @@
+{
+  "tiers": {
+    "1": { "bands": [[9, 3, "1-2", 2], [10, 4, "1-2", 3], [11, 6, "1-2", 4]], "boss": [13, 12, "1-2", 5],
+           "triggers": ["3", "4", "5"], "minionTrigger": "3", "abilityDmg": 4, "range": 3,
+           "maxHP": 12, "hazardDmg": 1, "testDmg": 2, "heal": 4, "gold": 10, "br": 1, "payoff": { "def": 2, "hp": 3 } },
+    "2": { "bands": [[11, 6, "1-2", 4], [12, 8, "1-2", 5], [13, 8, "1-2", 6]], "boss": [16, 18, "1-3", 6],
+           "triggers": ["4", "5", "6"], "minionTrigger": "3", "abilityDmg": 8, "range": 4,
+           "maxHP": 18, "hazardDmg": 2, "testDmg": 4, "heal": 8, "gold": 20, "br": 2, "payoff": { "def": 2, "hp": 4 } },
+    "3": { "bands": [[17, 10, "1-3", 6], [17, 12, "1-3", 6], [17, 14, "1-3", 6]], "boss": [19, 24, "1-3", 8],
+           "triggers": ["4", "5", "6"], "minionTrigger": "4", "abilityDmg": 10, "range": 4,
+           "maxHP": 24, "hazardDmg": 3, "testDmg": 6, "heal": 12, "gold": 40, "br": 3, "payoff": { "def": 1, "hp": 5 } }
+  },
+  "difficulty": {
+    "story":  { "label": "Story",  "def": -1, "hp": -2, "bossHp": -3, "objectives": 2, "hazardChance": 0.5,  "rest": 2, "ambush": 0, "bossAbilities": 1, "abilityChance": 0.4 },
+    "normal": { "label": "Normal", "def": 0,  "hp": 0,  "bossHp": 0,  "objectives": 3, "hazardChance": 0.75, "rest": 1, "ambush": 0, "bossAbilities": 2, "abilityChance": 0.6 },
+    "hard":   { "label": "Hard",   "def": 1,  "hp": 2,  "bossHp": 4,  "objectives": 4, "hazardChance": 1,    "rest": 1, "ambush": 1, "bossAbilities": 3, "abilityChance": 0.8 }
+  },
+  "limits": { "def": [2, 20], "hp": [1, 40], "d": [1, 12], "hazardShare": 0.25 }
+}

@@ -68,5 +68,19 @@ test('clean drops malformed entries and validate reports unknown slots', functio
   assert.ok(problems.some(function (p) { return /\{mystery\}/.test(p); }), problems.join('\n'));
 });
 
+function loadContent() {
+  var dir = path.join(__dirname, '..', 'data', 'adventures'), c = {};
+  ['themes', 'monsters', 'bosses', 'objectives', 'hazards', 'rooms', 'npcs', 'text', 'scaling'].forEach(function (f) {
+    c[f] = JSON.parse(fs.readFileSync(path.join(dir, f + '.json'), 'utf8'));
+  });
+  return AG.clean(c);
+}
+var CONTENT = loadContent();
+
+test('shipped content validates cleanly', function () {
+  var problems = AG.validate(CONTENT);
+  assert.deepStrictEqual(problems, []);
+});
+
 module.exports = { test: test, AG: AG, assert: assert, fs: fs, path: path };
 process.on('exit', function () { if (failures) { console.log(failures + ' failed'); process.exitCode = 1; } });

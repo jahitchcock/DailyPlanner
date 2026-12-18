@@ -1,0 +1,5 @@
+{
+  "patrons": [{ "title": "Abbess", "tags": ["holy", "undead"] }, { "title": "Miller" }, { "title": "Reeve" }, { "title": "Old Hunter", "tags": ["wild", "beast"] }],
+  "names": ["Wenna", "Halvard", "Brisa", "Odo", "Maren", "Tamsin"],
+  "traits": ["who never quite meets your eye", "who pays in advance", "who has buried too many sons", "who talks to her hens"]
+}
