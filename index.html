@@ -113,9 +113,17 @@
         </span>
       </div>
       <div class="row">
-        <label>Tier <select id="pd-tier"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="0">Quests (PDQ)</option></select></label>
+        <label>Tier <select id="pd-tier"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="0">Quests (PDQ)</option><option value="9">Random quest</option></select></label>
         <label>Monsters <select id="pd-pkg"></select></label>
         <label>Gold <input type="number" id="pd-gold" class="ins-count" min="0" max="9999"></label>
+      </div>
+      <div class="row" id="pd-gen-row" hidden>
+        <label>Hero tier <select id="pd-gtier"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+        <label>Difficulty <select id="pd-gdiff"><option value="story">Story</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
+        <label>Chain <select id="pd-gchain"><option value="1">Single quest</option><option value="3">3 quests</option><option value="4">4 quests</option><option value="5">5 quests</option></select></label>
+        <label>Code <input type="text" id="pd-gcode" size="8" maxlength="8" spellcheck="false" autocomplete="off"></label>
+        <button type="button" id="pd-gnew" class="secondary">&#127922; New quest</button>
+        <span class="hint" id="pd-gprev"></span>
       </div>
       <div class="row checks">
         <label><input type="checkbox" id="pd-pg-hero"> Hero</label>
@@ -923,6 +931,7 @@
   </template>
 
   <script src="js/pocket-dungeon-expansions.js"></script>
+  <script src="js/adventure-gen.js"></script>
   <script src="js/pocket-dungeon.js"></script>
   <script src="js/planner.js"></script>
   <script>Planner.initGenerator();</script>

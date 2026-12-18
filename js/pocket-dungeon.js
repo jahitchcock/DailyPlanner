@@ -224,6 +224,19 @@
   // Expansions (js/pocket-dungeon-expansions.js): quests join PACKAGES as tier 0.
   var EXP = global.PocketDungeonExpansions || { QUESTS: [], TOME: null };
   EXP.QUESTS.forEach(function (q) { PACKAGES.push({ tier: 0, name: q.code + ' ' + q.name + (q.tier ? ' (Tier ' + q.tier + ' hero)' : ''), m: q.m, quest: q }); });
+  // Generated quests (js/adventure-gen.js) live at the end of PACKAGES as tier 9.
+  var BASE_PACKAGES = PACKAGES.length, GEN = { content: null, error: '', chainTitle: '' };
+  function applyGenerated() {
+    PACKAGES.length = BASE_PACKAGES;
+    GEN.chainTitle = '';
+    if (!GEN.content || !global.AdventureGen) return null;
+    var res = global.AdventureGen.generate(state.gen.code, GEN.content);
+    if (!res) return null;
+    var list = res.chain ? res.quests : [res];
+    if (res.chain) GEN.chainTitle = res.title;
+    list.forEach(function (q) { PACKAGES.push({ tier: 9, name: q.code + ' ' + q.name, m: q.m, quest: q }); });
+    return res;
+  }
 
   // Dungeon length: standard 30 rooms, or the PocketMod's short 22-room dungeon.
   // Quests always use 30 rooms (their points of interest are keyed to room numbers).
@@ -346,6 +359,7 @@
     str: 5, agi: 2, wil: 2, hpDie: '', kit: 'sword', spell1: 'Magic Missile', spell2: 'Shocking Grasp',
     tier: 1, pkg: 0, gold: 0, blank: false, maps: 2, logs: 'one', length: 'std', dice: 0, tome: false,
     notes: 0, dots: 0, grid: 0, draw: 0, filler: 'dice',
+    gen: { code: '' },
     pages: { hero: true, gear: true, log: true, dungen: true, prof: true, spells: true, treasure: true, rules: true, book: false, tracker: true }
   };
   var STORE_KEY = 'pocket-dungeon-hero';
@@ -510,6 +524,7 @@
   function fillPackages() {
     ui.pkg.innerHTML = '';
     PACKAGES.forEach(function (p, i) { if (p.tier === +state.tier) opt(ui.pkg, i, p.quest ? p.name : p.name + ' (boss: ' + p.m[3][0] + ')'); });
+    if (!ui.pkg.options.length) { opt(ui.pkg, -1, GEN.error || 'Generating\u2026').disabled = true; return; }
     if (!PACKAGES[state.pkg] || PACKAGES[state.pkg].tier !== +state.tier) state.pkg = +ui.pkg.options[0].value;
     ui.pkg.value = state.pkg;
   }
@@ -588,6 +603,52 @@
     });
     $('pd-random').addEventListener('click', function () { randomHero(); toUI(); save(); onChange(); });
     initRoller();
+    initGenerator();
+  }
+
+  function initGenerator() {
+    var AG = global.AdventureGen, row = $('pd-gen-row');
+    if (!AG || !row) return;
+    var el = { tier: $('pd-gtier'), diff: $('pd-gdiff'), chain: $('pd-gchain'), code: $('pd-gcode'), prev: $('pd-gprev') };
+    var genOpt = ui.tier.querySelector('option[value="9"]');
+    function show() {
+      row.hidden = +state.tier !== 9;
+      var p = AG.parseCode(state.gen.code);
+      if (p) { el.tier.value = p.tier; el.diff.value = p.difficulty; el.chain.value = p.chain; el.code.value = p.code; }
+    }
+    function refresh(rerun) {
+      var res = applyGenerated();
+      el.prev.textContent = res ? (res.chain ? res.title + ': ' + res.quests.length + ' quests, villain ' + res.villain : res.preview) : GEN.error;
+      fillPackages(); show(); save();
+      if (rerun && +state.tier === 9) onChange();
+    }
+    function settingsChanged() {
+      var p = AG.parseCode(state.gen.code);
+      var seed = p ? p.seed : Math.floor(Math.random() * 1e6);
+      state.gen.code = AG.encode(seed, +el.tier.value, el.diff.value, +el.chain.value);
+      refresh(true);
+    }
+    [el.tier, el.diff, el.chain].forEach(function (s) { s.addEventListener('change', function (e) { e.stopPropagation(); settingsChanged(); }); });
+    el.code.addEventListener('change', function (e) {
+      e.stopPropagation();
+      if (!AG.parseCode(el.code.value)) { el.prev.textContent = 'That code isn\u2019t valid (6 letters/digits, e.g. 7KQ-2MX).'; return; }
+      state.gen.code = AG.parseCode(el.code.value).code; refresh(true);
+    });
+    el.code.addEventListener('input', function (e) { e.stopPropagation(); });
+    $('pd-gnew').addEventListener('click', function () {
+      state.gen.code = AG.newCode(+el.tier.value, el.diff.value, +el.chain.value); refresh(true);
+    });
+    ui.tier.addEventListener('change', show);
+    if (!AG.parseCode(state.gen.code)) state.gen.code = AG.newCode(1, 'normal', 1);
+    show();
+    AG.load().then(function (content) {
+      GEN.content = content; refresh(+state.tier === 9);
+    }, function () {
+      GEN.error = 'Adventure generator needs the page served (:365 or GitHub Pages).';
+      genOpt.disabled = true; genOpt.textContent = 'Random quest (needs a served page)';
+      if (+state.tier === 9) { state.tier = 1; ui.tier.value = 1; }
+      refresh(false);
+    });
   }
 
   // ================= Page building =================
@@ -872,7 +933,7 @@
   }
   function questBlocks(q) {
     var b = [{ html: '<div class="pd-tag">' + esc(q.code) + (q.native
-        ? ' \u00b7 a Tavern Board quest for a Tier ' + q.tier + ' hero'
+        ? (q.generated ? ' \u00b7 a generated quest \u00b7 Tier ' + q.tier + ' \u00b7 ' + q.difficulty : ' \u00b7 a Tavern Board quest for a Tier ' + q.tier + ' hero')
         : ' \u00b7 a premade quest for Pocket Dungeon by Jonathan Gilmour') + '</div>' },
       { html: '<p class="pd-p pd-intro">' + esc(q.intro) + '</p>' }, H('Before you start')];
     q.setup.forEach(function (s) { b.push(L(esc(s))); });
@@ -886,7 +947,10 @@
     q.treasure.forEach(function (t) { b = b.concat(rowsBlocks(t)); });
     if (q.native) {
       b.push(L('Use the standard DUN-GEN tables and treasure (or the Tome of Equipment, if you play with it). Monsters are on the Dungeon Log.'));
-      b.push({ html: '<div class="pd-credit">An original quest written for this planner in the style of the PDQ series, using Pocket Dungeon 2.0 stats. Points of interest trigger when you enter that room number.</div>' });
+      b.push({ html: '<div class="pd-credit">' + (q.generated
+        ? 'Made by the planner\u2019s adventure generator. Enter code ' + esc(q.code.replace(/ #\d+$/, '')) + ' under Random quest to print it again.'
+        : 'An original quest written for this planner in the style of the PDQ series, using Pocket Dungeon 2.0 stats.') +
+        ' Points of interest trigger when you enter that room number.</div>' });
       return b;
     }
     b.push({ html: '<div class="pd-credit">Written for Pocket Dungeon 1.0; stats are as published (A = Def, H = Att; Dexterity = Agility, Wisdom = Willpower, Speed = Movement). Points of interest come from the quest\u2019s premade map, placed here by room number so the quest can be played in a generated dungeon.</div>' });
@@ -1083,7 +1147,8 @@
   // ================= Adventures =================
   // Package indexes to print a Dungeon Log (+ maps) for.
   function adventureList() {
-    if (state.logs === 'all') return PACKAGES.map(function (p, i) { return p.tier > 0 ? i : -1; }).filter(function (i) { return i >= 0; });
+    if (+state.tier === 9) return PACKAGES.map(function (p, i) { return p.tier === 9 ? i : -1; }).filter(function (i) { return i >= 0; });
+    if (state.logs === 'all') return PACKAGES.map(function (p, i) { return p.tier > 0 && p.tier < 9 ? i : -1; }).filter(function (i) { return i >= 0; });
     if (state.logs === 'tier') return PACKAGES.map(function (p, i) { return p.tier === +state.tier ? i : -1; }).filter(function (i) { return i >= 0; });
     return [state.pkg];
   }
@@ -1092,7 +1157,7 @@
     var tier = 0;
     list.forEach(function (i) {
       var p = PACKAGES[i];
-      if (p.tier !== tier) { tier = p.tier; b.push({ html: '<h4 class="label">' + (tier ? 'Tier ' + tier : 'Quest series') + '</h4>', keep: true }); }
+      if (p.tier !== tier) { tier = p.tier; b.push({ html: '<h4 class="label">' + (tier === 9 ? (GEN.chainTitle || 'Generated quests') : tier ? 'Tier ' + tier : 'Quest series') + '</h4>', keep: true }); }
       b.push({ html: '<div class="pd-row pd-path-row"><span class="pd-ring"></span><span><b>' + esc(p.name) + '</b> <small>' +
         esc(p.m.slice(0, 3).map(function (m) { return m[0]; }).join(' \u2192 ')) + ' \u2192 boss <b>' + esc(p.m[3][0]) + '</b></small></span></div>' });
     });
@@ -1328,7 +1393,7 @@
     var dungeons = adventureList();
     if (dungeons.length > 1) pages = pages.concat(flow(mount, 'Adventure Path', 'pd-path', pathBlocks(dungeons)));
     dungeons.forEach(function (di) {
-      var sub = dungeons.length > 1 ? (PACKAGES[di].tier ? 'Tier ' + PACKAGES[di].tier : 'Quest') + ' \u00b7 ' + PACKAGES[di].name : '';
+      var sub = dungeons.length > 1 ? (PACKAGES[di].tier && PACKAGES[di].tier !== 9 ? 'Tier ' + PACKAGES[di].tier : 'Quest') + ' \u00b7 ' + PACKAGES[di].name : '';
       if (PACKAGES[di].quest) pages = pages.concat(flow(mount, 'Quest \u00b7 ' + PACKAGES[di].quest.name, 'pd-quest', questBlocks(PACKAGES[di].quest)));
       if (pg.log) add(logPage(di, state.blank && dungeons.length === 1));
       for (var i = 0; i < state.maps; i++) pages.push(mapPage(mount, i, sub));
