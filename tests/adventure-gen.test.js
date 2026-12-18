@@ -50,6 +50,14 @@ test('expand fills context, grammar, nested slots and capitals', function () {
   assert.strictEqual(out, 'Hello there, Wenna!');
 });
 
+test('expand picks a / an to suit the word that follows', function () {
+  var r = AG.rng(1);
+  assert.strictEqual(AG.expand('a {m1} and a {m2}.', { m1: 'Ice Mephit', m2: 'Skeleton' }, {}, r), 'an Ice Mephit and a Skeleton.');
+  assert.strictEqual(AG.expand('A {t}, guarded.', { t: 'alarm bell' }, {}, r), 'An alarm bell, guarded.');
+  assert.strictEqual(AG.expand('a {t}', { t: 'unicorn' }, {}, r), 'a unicorn');
+  assert.strictEqual(AG.expand('Type a\u00b7{t}', { t: 'orc' }, {}, r), 'Type a\u00b7orc');
+});
+
 test('expand leaves unknown slots visible', function () {
   assert.strictEqual(AG.expand('a {nope} b', {}, {}, AG.rng(1)), 'a {nope} b');
 });
@@ -158,6 +166,44 @@ test('chains: no lieutenant shares the villain\'s name', function () {
       assert.ok(q.name.indexOf(r.villain) === -1, 'seed ' + s * 7919 + ': ' + q.name);
     });
   }
+});
+
+test('content meets the spec targets', function () {
+  var t = CONTENT.text, frags = 0;
+  Object.keys(t).forEach(function (k) { frags += t[k].length; });
+  CONTENT.themes.forEach(function (th) { frags += th.flavor.length; });
+  var got = { themes: CONTENT.themes.length, monsters: CONTENT.monsters.length, bosses: CONTENT.bosses.length,
+    objectives: CONTENT.objectives.length, hazards: CONTENT.hazards.length, rooms: CONTENT.rooms.length,
+    patrons: CONTENT.npcs.patrons.length * CONTENT.npcs.names.length >= 40 ? 40 : CONTENT.npcs.patrons.length, fragments: frags };
+  var want = { themes: 12, monsters: 16, bosses: 14, objectives: 8, hazards: 12, rooms: 20, patrons: 40, fragments: 150 };
+  Object.keys(want).forEach(function (k) { assert.ok(got[k] >= want[k], k + ': ' + got[k] + ' < ' + want[k]); });
+});
+
+test('content style rules', function () {
+  var T = CONTENT.text;
+  CONTENT.bosses.forEach(function (b) {
+    b.names.forEach(function (n) { assert.ok(/^[A-Z]/.test(n), 'boss name must start with a capital (reads after a title): ' + n); });
+  });
+  T.motive.forEach(function (s) { assert.ok(s.indexOf('{patron.full}') !== -1, 'motive must name the patron: ' + s); });
+  ['title', 'hook', 'motive', 'offer', 'twist'].forEach(function (k) {
+    T[k].forEach(function (s) { assert.ok(s.indexOf('{villain') === -1, k + ' may not use the villain: ' + s); });
+  });
+  CONTENT.rooms.filter(function (x) { return x.kind === 'rest'; }).forEach(function (x) {
+    assert.ok(/rest|recover/i.test(x.text), 'rest room must say rest/recover: ' + x.id);
+  });
+  ['rest', 'ambush', 'test', 'lore', 'loot', 'shrine'].forEach(function (k) {
+    assert.ok(CONTENT.rooms.some(function (x) { return x.kind === k && !x.tags; }), 'need an untagged ' + k + ' room');
+  });
+  CONTENT.themes.forEach(function (th) { th.flavor.forEach(function (s) { assert.ok(s.indexOf('{') === -1, 'flavor is not expanded: ' + s); }); });
+});
+
+test('variety: 1,000 quests give at least 950 distinct title + intro pairs', function () {
+  var seen = new Set();
+  for (var s = 0; s < 1000; s++) {
+    var q = AG.generate(AG.encode(s * 104729 % 24000000, 1 + s % 3, AG.DIFFS[s % 3], 1), CONTENT);
+    seen.add(q.name + '|' + q.intro);
+  }
+  assert.ok(seen.size >= 950, 'only ' + seen.size + ' distinct');
 });
 
 module.exports = { test: test, AG: AG, assert: assert, fs: fs, path: path };

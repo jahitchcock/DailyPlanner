@@ -1,5 +1,17 @@
 {
-  "patrons": [{ "title": "Abbess", "tags": ["holy", "undead"] }, { "title": "Miller" }, { "title": "Reeve" }, { "title": "Old Hunter", "tags": ["wild", "beast"] }],
-  "names": ["Wenna", "Halvard", "Brisa", "Odo", "Maren", "Tamsin"],
-  "traits": ["who never quite meets your eye", "who pays in advance", "who has buried too many sons", "who talks to her hens"]
+  "patrons": [
+    { "title": "Prior", "tags": ["holy", "undead", "demon"] }, { "title": "Miller" }, { "title": "Reeve" },
+    { "title": "Old Hunter", "tags": ["wild", "beast", "fey"] }, { "title": "Captain", "tags": ["humanoid", "wild"] },
+    { "title": "Magister", "tags": ["arcane", "construct"] }, { "title": "Innkeeper" }, { "title": "Lamplighter" },
+    { "title": "Grave-Warden", "tags": ["undead", "holy"] }, { "title": "Ferry-Keeper", "tags": ["water"] },
+    { "title": "Smith", "tags": ["construct", "fire", "dragon", "underground"] }, { "title": "Herbalist", "tags": ["beast", "fey", "water"] },
+    { "title": "Elder" }, { "title": "Mine-Boss", "tags": ["underground", "dragon"] }, { "title": "Witch-Finder", "tags": ["cult", "demon", "fey"] },
+    { "title": "Shepherd", "tags": ["wild", "ice", "beast"] }
+  ],
+  "names": ["Wenna", "Halvard", "Brisa", "Odo", "Maren", "Tamsin", "Corwin", "Edda", "Pell", "Rook", "Ysolt", "Garrick",
+            "Nell", "Fenwick", "Ottilie", "Bram", "Sefa", "Jory", "Hesper", "Linnet", "Tobin", "Willa", "Aurek", "Quill"],
+  "traits": ["who never quite meets your eye", "who pays in advance", "who has buried too many of their family", "who talks to the hens",
+             "who keeps glancing at the door", "who smells faintly of smoke", "who laughs too loudly at nothing", "who has a fresh bandage on one hand",
+             "who counts every coin twice", "who speaks only in whispers", "who once was an adventurer too", "who insists on shaking your hand",
+             "who has not slept in days", "who keeps a lucky stone in one fist"]
 }

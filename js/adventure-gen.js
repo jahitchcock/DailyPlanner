@@ -75,13 +75,20 @@
   }
   function expand(tpl, ctx, grammar, r, depth) {
     depth = depth || 0;
-    return String(tpl).replace(/\{(\^?)([A-Za-z0-9_.]+)\}/g, function (whole, cap, key) {
+    var out = String(tpl).replace(/\{(\^?)([A-Za-z0-9_.]+)\}/g, function (whole, cap, key) {
       var v = lookup(ctx, key);
       if ((v === undefined || v === null) && grammar && grammar[key] && grammar[key].length) v = r.pick(grammar[key]);
       if (v === undefined || v === null) return whole;   // left visible so tests catch it
       v = String(v);
       if (depth < 8 && v.indexOf('{') !== -1) v = expand(v, ctx, grammar, r, depth + 1);
       return cap ? v.charAt(0).toUpperCase() + v.slice(1) : v;
+    });
+    return depth ? out : articles(out);
+  }
+  // "a {m1}" -> "an Ice Mephit": slots can put a vowel after a fixed "a"
+  function articles(s) {
+    return s.replace(/(^|[^\w\u00b7])([Aa]) ([A-Za-z][\w-]*)/g, function (m, pre, a, w) {
+      return /^[aeiou]/i.test(w) && !/^(uni|use|usu|one|eu)/i.test(w) ? pre + a + 'n ' + w : m;
     });
   }
 
@@ -225,11 +232,12 @@
       for (var z = 2; z <= 29; z++) if (!used[z]) { used[z] = true; return z; }
       return null;
     }
+    var lines = r.shuffle(obj.room.slice());   // vary the wording across the targets
     SPREADS[n].forEach(function (span, k) {
       ctx.k = k + 1;
       var room = free(span[0], span[1]);
       pois.push([String(room), 'A \u00b7 ' + target.one.charAt(0).toUpperCase() + target.one.slice(1) + ' ' + (k + 1) + ' of ' + n,
-                 expand(r.pick(obj.room), ctx, G, r)]);
+                 expand(lines[k % lines.length], ctx, G, r)]);
     });
 
     // 5. hazard
@@ -244,11 +252,14 @@
     // 6. points of interest: rest before 20 (and after, on Story), ambush on Hard, two extras
     var roomCtx = { heal: T.heal, dmg: T.testDmg, m1: ctx.m1, m2: ctx.m2, m3: ctx.m3, m1s: ctx.m1s, m2s: ctx.m2s,
       m3s: ctx.m3s, extra: ctx.extra, gang: ctx.gang };
+    var usedRooms = {};
     function addRoom(kind, lo, hi) {
       var list = pool(c.rooms.filter(function (x) { return x.kind === kind; }), tags, tier);
+      var fresh = list.filter(function (x) { return !usedRooms[x.id]; });   // no two Hermit's Nooks
+      if (fresh.length) list = fresh;
       var room = free(lo, hi);
       if (!list.length || room === null) return;
-      var e = r.pick(list);
+      var e = r.pick(list); usedRooms[e.id] = true;
       var at = r.pick(ATTRS); roomCtx.attr = at[0]; roomCtx.attrShort = at[1];
       pois.push([String(room), e.name, expand(e.text, roomCtx, G, r)]);
     }

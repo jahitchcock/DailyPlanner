@@ -1,44 +1,28 @@
 [
-  {
-    "id": "spring",
-    "kind": "rest",
-    "name": "Hidden Spring",
-    "text": "Once, after combat, rest here: recover {heal} HP and all AP."
-  },
-  {
-    "id": "camp",
-    "kind": "rest",
-    "name": "Old Campsite",
-    "text": "Once, rest here: recover {heal} HP."
-  },
-  {
-    "id": "ambush",
-    "kind": "ambush",
-    "name": "Ambush",
-    "text": "+{gang} in this room, and they act first."
-  },
-  {
-    "id": "ledge",
-    "kind": "test",
-    "name": "Crumbling Ledge",
-    "text": "Test {attr} (roll d6 ≤ {attrShort}) to cross, or take {dmg} damage (ignores armor)."
-  },
-  {
-    "id": "journal",
-    "kind": "lore",
-    "name": "Torn Journal",
-    "text": "A survivor's notes: the next locked door you meet opens freely."
-  },
-  {
-    "id": "cache",
-    "kind": "loot",
-    "name": "Forgotten Cache",
-    "text": "After combat, roll twice on the Loot Check and keep the better result."
-  },
-  {
-    "id": "shrine",
-    "kind": "shrine",
-    "name": "Wayside Shrine",
-    "text": "Pray once: +1 Fudge Point."
-  }
+  { "id": "spring", "kind": "rest", "name": "Hidden Spring", "text": "Once, after combat, rest here: recover {heal} HP and all AP." },
+  { "id": "camp", "kind": "rest", "name": "Old Campsite", "text": "Once, rest here: recover {heal} HP." },
+  { "id": "chapel", "kind": "rest", "name": "Quiet Chapel", "text": "No monster will enter. Rest here once: recover {heal} HP and remove one lasting effect." },
+  { "id": "hermit", "kind": "rest", "name": "Hermit's Nook", "text": "A hermit shares soup. Rest here once: recover {heal} HP, or buy a potion for 5 gold." },
+
+  { "id": "ambush", "kind": "ambush", "name": "Ambush", "text": "+{gang} in this room, and they act first." },
+  { "id": "falsefloor", "kind": "ambush", "name": "False Floor", "text": "You drop into a pit with {gang}. Climbing out takes 1 Movement." },
+  { "id": "decoy", "kind": "ambush", "name": "Decoy Treasure", "text": "The chest is bait: +{gang} burst from hiding when you open it." },
+
+  { "id": "ledge", "kind": "test", "name": "Crumbling Ledge", "text": "Test {attr} (roll d6 \u2264 {attrShort}) to cross, or take {dmg} damage (ignores armor)." },
+  { "id": "riddle", "kind": "test", "name": "Riddling Door", "text": "A carved face asks a riddle. Test Willpower (roll d6 \u2264 WIL): pass for +1 Fudge Point, fail and take {dmg} damage." },
+  { "id": "boulder", "kind": "test", "name": "Rolling Boulder", "text": "Test {attr} (roll d6 \u2264 {attrShort}) to escape the boulder, or take {dmg} damage and lose 1 item of your choice." },
+  { "id": "glyph", "kind": "test", "name": "Warding Glyph", "text": "Test {attr} (roll d6 \u2264 {attrShort}) to pass the glyph. Fail: take {dmg} damage (ignores armor) and \u22121 AP." },
+
+  { "id": "journal", "kind": "lore", "name": "Torn Journal", "text": "A survivor's notes: the next locked door you meet opens freely." },
+  { "id": "mural", "kind": "lore", "name": "Faded Mural", "text": "It shows how the {m3s} were beaten: +1 damage against {m3s} until the quest ends." },
+  { "id": "map", "kind": "lore", "name": "Scrawled Map", "text": "After combat here, skip one room of your choice before room 29: it is empty." },
+  { "id": "ghost", "kind": "lore", "name": "Talkative Ghost", "text": "A ghost warns you about the traps ahead: ignore the next trap you trigger." },
+
+  { "id": "cache", "kind": "loot", "name": "Forgotten Cache", "text": "After combat, roll twice on the Loot Check and keep the better result." },
+  { "id": "armoury", "kind": "loot", "name": "Old Armoury", "text": "After combat, roll one extra treasure with +1 Bonus Rating." },
+  { "id": "corpse", "kind": "loot", "name": "Fallen Adventurer", "text": "Their pack holds 2d6 gold and a Potion of Healing." },
+
+  { "id": "shrine", "kind": "shrine", "name": "Wayside Shrine", "text": "Pray once: +1 Fudge Point." },
+  { "id": "fountain", "kind": "shrine", "name": "Wishing Fountain", "text": "Toss in 5 gold: roll d6; on 4\u20136 gain +1 Fudge Point, on 1 a {m1} climbs out." },
+  { "id": "altar", "kind": "shrine", "name": "Blood Altar", "text": "Give 3 HP to the altar: your next hit does +3 damage." }
 ]

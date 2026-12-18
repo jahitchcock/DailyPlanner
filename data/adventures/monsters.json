@@ -1,113 +1,98 @@
 [
-  {
-    "id": "dead",
-    "tags": [
-      "undead"
-    ],
-    "bands": [
-      {
-        "name": "Skeletons",
-        "m": 2,
-        "one": "Skeleton"
-      },
-      {
-        "name": "Crypt Zombies",
-        "one": "Crypt Zombie"
-      },
-      {
-        "name": "Barrow Wights",
-        "one": "Barrow Wight"
-      }
-    ],
-    "abilities": [
-      {
-        "t": "grabs you; you cannot move next round.",
-        "band": 1
-      },
-      {
-        "t": "Grave Chill — you cannot heal HP until combat ends.",
-        "band": 2
-      },
-      {
-        "t": "+1 to any # Monsters result of 1 or more.",
-        "band": 0,
-        "passive": true
-      }
-    ]
-  },
-  {
-    "id": "goblins",
-    "tags": [
-      "humanoid"
-    ],
-    "bands": [
-      {
-        "name": "Goblin Sneaks",
-        "m": 2,
-        "one": "Goblin Sneak"
-      },
-      {
-        "name": "Goblin Archers",
-        "r": 3,
-        "one": "Goblin Archer"
-      },
-      {
-        "name": "Worg Riders",
-        "m": 3,
-        "one": "Worg Rider"
-      }
-    ],
-    "abilities": [
-      {
-        "t": "+1 to any # Monsters result of 1 or more.",
-        "band": 0,
-        "passive": true
-      },
-      {
-        "t": "a second arrow (R{range} D2).",
-        "band": 1
-      },
-      {
-        "t": "the worg drags you 1 square.",
-        "band": 2
-      }
-    ]
-  },
-  {
-    "id": "swampkin",
-    "tags": [
-      "beast",
-      "water"
-    ],
-    "bands": [
-      {
-        "name": "Giant Frogs",
-        "m": 2,
-        "one": "Giant Frog"
-      },
-      {
-        "name": "Lizardfolk",
-        "one": "Lizardfolk warrior"
-      },
-      {
-        "name": "Lizardfolk Shamans",
-        "r": 3,
-        "one": "Lizardfolk Shaman"
-      }
-    ],
-    "abilities": [
-      {
-        "t": "Swim: ignores water hazards.",
-        "passive": true
-      },
-      {
-        "t": "tongue pulls you 1 square toward it.",
-        "band": 0
-      },
-      {
-        "t": "heals another monster in the room +3 HP.",
-        "band": 2
-      }
-    ]
-  }
+  { "id": "dead", "tags": ["undead"],
+    "bands": [{ "name": "Skeletons", "one": "Skeleton", "m": 2 }, { "name": "Crypt Zombies", "one": "Crypt Zombie" }, { "name": "Barrow Wights", "one": "Barrow Wight" }],
+    "abilities": [{ "t": "+1 to any # Monsters result of 1 or more.", "band": 0, "passive": true },
+                  { "t": "grabs you; you cannot move next round.", "band": 1 },
+                  { "t": "Grave Chill \u2014 you cannot heal HP until combat ends.", "band": 2 },
+                  { "t": "drains 1 HP (ignores armor) and heals itself 1 HP.", "band": 2, "minTier": 2 }] },
+  { "id": "goblins", "tags": ["humanoid"],
+    "bands": [{ "name": "Goblin Sneaks", "one": "Goblin Sneak", "m": 2 }, { "name": "Goblin Archers", "one": "Goblin Archer", "r": 3 }, { "name": "Worg Riders", "one": "Worg Rider", "m": 3 }],
+    "abilities": [{ "t": "+1 to any # Monsters result of 1 or more.", "band": 0, "passive": true },
+                  { "t": "a second arrow (R{range} D2).", "band": 1 },
+                  { "t": "the worg drags you 1 square.", "band": 2 },
+                  { "t": "steals your lowest-value item and runs for the nearest door.", "band": 0, "minTier": 2 }] },
+  { "id": "swampkin", "tags": ["beast", "water"],
+    "bands": [{ "name": "Giant Frogs", "one": "Giant Frog", "m": 2 }, { "name": "Lizardfolk", "one": "Lizardfolk Warrior" }, { "name": "Lizardfolk Shamans", "one": "Lizardfolk Shaman", "r": 3 }],
+    "abilities": [{ "t": "Swim: ignores water hazards.", "passive": true },
+                  { "t": "tongue pulls you 1 square toward it.", "band": 0 },
+                  { "t": "heals another monster in the room 3 HP.", "band": 2 },
+                  { "t": "drags you underwater: \u22121 AP.", "band": 1, "minTier": 2 }] },
+  { "id": "orcs", "tags": ["humanoid", "wild"],
+    "bands": [{ "name": "Orc Raiders", "one": "Orc Raider", "m": 2 }, { "name": "Orc Spearmen", "one": "Orc Spearman", "r": 2 }, { "name": "Orc Berserkers", "one": "Orc Berserker", "m": 2 }],
+    "abilities": [{ "t": "Relentless: the first time it drops to 0 HP it stays up with 1 HP.", "band": 2, "passive": true },
+                  { "t": "shoves you 1 square back.", "band": 0 },
+                  { "t": "a thrown spear (R{range} D2).", "band": 1 },
+                  { "t": "war cry: every other monster in the room +1 damage this round.", "band": 2, "minTier": 2 }] },
+  { "id": "kobolds", "tags": ["dragon", "underground"],
+    "bands": [{ "name": "Kobold Diggers", "one": "Kobold Digger", "m": 2 }, { "name": "Kobold Slingers", "one": "Kobold Slinger", "r": 3 }, { "name": "Dragonclaw Kobolds", "one": "Dragonclaw Kobold", "m": 2 }],
+    "abilities": [{ "t": "Pack Tactics: +1 damage while another monster is adjacent to you.", "band": 0, "passive": true },
+                  { "t": "a sling stone knocks your weapon away; spend 1 Movement to pick it up.", "band": 1 },
+                  { "t": "springs a trap: 1 unblockable damage.", "band": 0 },
+                  { "t": "breathes a puff of fire (R2 D2, ignores armor).", "band": 2, "minTier": 2 }] },
+  { "id": "bandits", "tags": ["humanoid", "wild"],
+    "bands": [{ "name": "Cutpurses", "one": "Cutpurse", "m": 2 }, { "name": "Bandit Crossbows", "one": "Bandit Crossbow", "r": 4 }, { "name": "Bandit Veterans", "one": "Bandit Veteran" }],
+    "abilities": [{ "t": "steals 1d6 gold, then tries to flee.", "band": 0 },
+                  { "t": "pins you: \u22121 Movement next round.", "band": 1 },
+                  { "t": "parries: your next hit does \u22121 damage.", "band": 2 },
+                  { "t": "Ambushers: they act before you in the first round.", "band": 1, "passive": true, "minTier": 2 }] },
+  { "id": "cultists", "tags": ["cult", "demon"],
+    "bands": [{ "name": "Cult Initiates", "one": "Cult Initiate" }, { "name": "Cult Zealots", "one": "Cult Zealot", "m": 2 }, { "name": "Cult Priests", "one": "Cult Priest", "r": 3 }],
+    "abilities": [{ "t": "+1 to any # Monsters result of 1 or more.", "band": 0, "passive": true },
+                  { "t": "a frenzied strike: +2 damage, then it takes 1 damage.", "band": 1 },
+                  { "t": "a dark prayer heals every monster in the room 2 HP.", "band": 2 },
+                  { "t": "hex: \u22121 on your next Test.", "band": 2, "minTier": 2 }] },
+  { "id": "spiders", "tags": ["beast", "underground"],
+    "bands": [{ "name": "Cave Spiders", "one": "Cave Spider", "m": 2 }, { "name": "Web Weavers", "one": "Web Weaver", "r": 2 }, { "name": "Giant Spiders", "one": "Giant Spider", "m": 2 }],
+    "abilities": [{ "t": "Wall Crawler: ignores difficult ground.", "band": 0, "passive": true },
+                  { "t": "webs you: you cannot move next round.", "band": 1 },
+                  { "t": "poison: lose 1 HP at the start of each round until you rest.", "band": 2 },
+                  { "t": "drops from the ceiling: it attacks again at once.", "band": 0, "minTier": 2 }] },
+  { "id": "wolves", "tags": ["beast", "wild", "ice"],
+    "bands": [{ "name": "Wolves", "one": "Wolf", "m": 3 }, { "name": "Dire Wolves", "one": "Dire Wolf", "m": 3 }, { "name": "Winter Wolves", "one": "Winter Wolf", "m": 3 }],
+    "abilities": [{ "t": "Pack Tactics: +1 damage while another monster is adjacent to you.", "band": 0, "passive": true },
+                  { "t": "knocks you prone: \u22121 Movement next round.", "band": 1 },
+                  { "t": "frost breath (R2 D2, ignores armor).", "band": 2 },
+                  { "t": "howls: +1 {m1} arrives at the nearest door.", "band": 1, "minTier": 2 }] },
+  { "id": "embers", "tags": ["fire"],
+    "bands": [{ "name": "Fire Beetles", "one": "Fire Beetle", "m": 2 }, { "name": "Magma Mephits", "one": "Magma Mephit", "r": 3 }, { "name": "Fire Elementals", "one": "Fire Elemental", "m": 2 }],
+    "abilities": [{ "t": "Burning Body: you take 1 damage each time you hit it in melee.", "band": 2, "passive": true },
+                  { "t": "sets you alight: lose 1 HP at the start of next round.", "band": 0 },
+                  { "t": "spits magma (R{range} D2).", "band": 1 },
+                  { "t": "bursts into flame: every square next to it takes 2 damage.", "band": 2, "minTier": 2 }] },
+  { "id": "frost", "tags": ["ice"],
+    "bands": [{ "name": "Ice Mephits", "one": "Ice Mephit", "m": 2 }, { "name": "Frost Trolls", "one": "Frost Troll" }, { "name": "Ice Wraiths", "one": "Ice Wraith", "m": 2 }],
+    "abilities": [{ "t": "freezes your boots: you cannot move next round.", "band": 0 },
+                  { "t": "Regenerates 1 HP at the start of each round.", "band": 1, "passive": true },
+                  { "t": "a chilling touch: \u22121 AP.", "band": 2 },
+                  { "t": "an ice shard (R3 D3, ignores armor).", "band": 2, "minTier": 2 }] },
+  { "id": "constructs", "tags": ["construct", "arcane"],
+    "bands": [{ "name": "Animated Armours", "one": "Animated Armour" }, { "name": "Clockwork Archers", "one": "Clockwork Archer", "r": 4 }, { "name": "Stone Guardians", "one": "Stone Guardian" }],
+    "abilities": [{ "t": "Mindless: ignores fear and charm spells.", "band": 0, "passive": true },
+                  { "t": "a bolt from its wrist (R{range} D2).", "band": 1 },
+                  { "t": "slams you 2 squares back.", "band": 2 },
+                  { "t": "Armoured: the first hit on it each round does \u22121 damage.", "band": 2, "passive": true, "minTier": 2 }] },
+  { "id": "fey", "tags": ["fey"],
+    "bands": [{ "name": "Pixies", "one": "Pixie", "m": 3 }, { "name": "Redcaps", "one": "Redcap", "m": 2 }, { "name": "Thorn Dryads", "one": "Thorn Dryad", "r": 3 }],
+    "abilities": [{ "t": "makes you dance: you lose your next attack.", "band": 0 },
+                  { "t": "a vicious chop: +2 damage.", "band": 1 },
+                  { "t": "roots burst up: you cannot move next round.", "band": 2 },
+                  { "t": "Glamour: the first attack against it each combat misses.", "band": 0, "passive": true, "minTier": 2 }] },
+  { "id": "imps", "tags": ["demon", "fire"],
+    "bands": [{ "name": "Imps", "one": "Imp", "m": 3 }, { "name": "Hellhounds", "one": "Hellhound", "m": 3 }, { "name": "Bone Devils", "one": "Bone Devil", "m": 2 }],
+    "abilities": [{ "t": "Invisible until it first attacks.", "band": 0, "passive": true },
+                  { "t": "fiery breath (R2 D2, ignores armor).", "band": 1 },
+                  { "t": "a stinging tail: lose 1 HP at the start of each round until you rest.", "band": 2 },
+                  { "t": "teleports next to you and attacks again.", "band": 0, "minTier": 2 }] },
+  { "id": "drow", "tags": ["underground", "arcane"],
+    "bands": [{ "name": "Drow Scouts", "one": "Drow Scout", "m": 2 }, { "name": "Drow Crossbows", "one": "Drow Crossbow", "r": 4 }, { "name": "Drow Priestesses", "one": "Drow Priestess", "r": 3 }],
+    "abilities": [{ "t": "Darkvision: ignores darkness hazards.", "band": 0, "passive": true },
+                  { "t": "a sleep-poisoned bolt: Test Willpower (roll d6 \u2264 WIL) or lose your next turn.", "band": 1 },
+                  { "t": "a globe of darkness: your ranged attacks miss next round.", "band": 2 },
+                  { "t": "a whip of spiders (R2 D3).", "band": 2, "minTier": 2 }] },
+  { "id": "ghosts", "tags": ["undead", "holy"],
+    "bands": [{ "name": "Wailing Spirits", "one": "Wailing Spirit", "m": 2 }, { "name": "Poltergeists", "one": "Poltergeist", "r": 3 }, { "name": "Spectres", "one": "Spectre", "m": 2 }],
+    "abilities": [{ "t": "Incorporeal: moves through walls and doors.", "band": 0, "passive": true },
+                  { "t": "hurls furniture (R{range} D2).", "band": 1 },
+                  { "t": "a chilling touch: \u22121 AP.", "band": 2 },
+                  { "t": "a terrible wail: Test Willpower (roll d6 \u2264 WIL) or move 2 squares away from it.", "band": 0, "minTier": 2 }] }
 ]

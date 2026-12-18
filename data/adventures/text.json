@@ -2,39 +2,126 @@
   "title": [
     "{^place}",
     "The Shadow over {region}",
-    "{^boss.short}'s Last Stand"
+    "{^boss.short}'s Last Stand",
+    "Into {place}",
+    "The Secret of {place}",
+    "The Hunt for {boss.short}",
+    "Trouble in {region}",
+    "Night Falls on {region}",
+    "Beneath {region}",
+    "The Doom of {place}",
+    "{^boss.short}'s Bargain",
+    "The Last Lantern of {region}",
+    "What Waits in {place}",
+    "The Curse of {boss.short}"
   ],
   "hook": [
     "Since the last new moon, {m1s} have been coming out of {place} at night.",
-    "Three travellers went into {place} last week. Only their mule came back."
+    "Three travellers went into {place} last week. Only their mule came back.",
+    "The wells of {region} have run foul, and the trail leads to {place}.",
+    "A child came back from {place} with silver eyes and will not speak.",
+    "Every night the same dream: {boss.short}, waiting in {lair}.",
+    "Cattle across {region} vanish, leaving only the tracks of {m2s}.",
+    "A merchant's caravan was found burned on the road to {place}.",
+    "The church bell rang all night by itself, and nobody can say why.",
+    "Strange lights dance over {place} after dusk.",
+    "The tax collector went to {place} for the overdue rents and never came back.",
+    "{^m1s} were seen dragging sacks of grain toward {place}.",
+    "The old map in the tavern marks {place} with a single word: Don't.",
+    "Folk in {region} have started bolting their doors at noon.",
+    "A {m3} walked into the market square, bowed, and walked away.",
+    "Ever since the earthquake, {place} has been open again.",
+    "Someone is selling stolen holy relics, and they all come from {place}.",
+    "The river runs black past {place}, and the fish are all gone.",
+    "A messenger staggered into the village with a warning about {boss.short}, then fell asleep and cannot be woken.",
+    "Hunters say {m2s} now patrol the woods around {place}, as if guarding it.",
+    "The stars over {region} have been wrong for a week."
   ],
   "motive": [
     "{patron.full}, {patron.trait}, wants it ended before the harvest.",
-    "{patron.full}, {patron.trait}, lost family to {boss.short}."
+    "{patron.full}, {patron.trait}, lost family to {boss.short}.",
+    "{patron.full}, {patron.trait}, owes a debt that only this can pay.",
+    "{patron.full}, {patron.trait}, once fled {place} and has never stopped dreaming of it.",
+    "{patron.full}, {patron.trait}, holds a letter sealed with {boss.short}'s mark.",
+    "{patron.full}, {patron.trait}, simply wants the roads safe again.",
+    "{patron.full}, {patron.trait}, has a daughter missing and a son too scared to look.",
+    "{patron.full}, {patron.trait}, was the last to see the old adventurers alive.",
+    "{patron.full}, {patron.trait}, swears {boss.short} is cheating the village.",
+    "{patron.full}, {patron.trait}, has been chosen by lot to find a hero, and found you.",
+    "{patron.full}, {patron.trait}, knows the way in and nothing more.",
+    "{patron.full}, {patron.trait}, wants proof the stories are lies.",
+    "{patron.full}, {patron.trait}, needs something from {lair} and will not say what.",
+    "{patron.full}, {patron.trait}, has tried everything else.",
+    "{patron.full}, {patron.trait}, lost a bet to the wrong people and must make it right.",
+    "{patron.full}, {patron.trait}, thinks you look like the hero from the old songs.",
+    "{patron.full}, {patron.trait}, says the {m1s} are only the beginning.",
+    "{patron.full}, {patron.trait}, has a map and a very bad feeling.",
+    "{patron.full}, {patron.trait}, speaks for the whole frightened village.",
+    "{patron.full}, {patron.trait}, has seen {boss.short} up close and still shakes."
   ],
   "offer": [
     "The reward is everything in the village strongbox.",
-    "The patron promises {gold} gold and a warm bed."
+    "The patron promises {gold} gold and a warm bed.",
+    "The patron offers {gold} gold now and the same again when you return.",
+    "Free meals at the inn for a year, and {gold} gold.",
+    "The patron offers an old family sword, and {gold} gold.",
+    "The village will name a bridge after you, and pay {gold} gold.",
+    "{gold} gold, and the patron will owe you a favour.",
+    "The patron can only pay {gold} gold, but swears it is honest coin.",
+    "A pouch of {gold} gold and a map to something better.",
+    "{gold} gold, and whatever you find, you keep.",
+    "The patron pays {gold} gold, half in coin and half in cheese.",
+    "{gold} gold, and a song written in your honour."
   ],
   "twist": [
     "the patron knew {boss.short} once, and asks you to bring back a ring from room 30.",
-    "a rival adventurer is ahead of you: every chest in rooms 1–9 is already open."
+    "a rival adventurer is ahead of you: every chest in rooms 1\u20139 is already open.",
+    "the village has been paying {boss.short} in secret for years.",
+    "a {m1} begs for mercy in room 10 and swears it was forced to serve.",
+    "the reward was spent before you left; the patron hopes you will not notice.",
+    "{boss.short} offers you half the treasure to walk away. Refuse, or end the quest now with 10 gold.",
+    "the patron is following you in disguise. In room 20 you meet them, lost and scared.",
+    "a storm floods the way back: you cannot leave until room 30 is cleared.",
+    "the {m2s} are fleeing something worse, and the first one you meet tries to warn you.",
+    "{boss.short} was once the village's protector, and some still remember.",
+    "a talking crow follows you and steals 1 gold from each chest you open.",
+    "the map was drawn by a liar: rooms 5 and 15 swap places.",
+    "{boss.short} knows your name and calls it from the dark.",
+    "the treasure in room 30 is cursed: keep it and lose 1 Max HP.",
+    "an old adventurer's ghost asks you to finish what they started."
   ],
   "region": [
-    "the Greywood",
-    "the Saltmere fens",
-    "the Copper Hills"
+    "the Greywood", "the Saltmere fens", "the Copper Hills", "Thornvale", "the Ashen March", "Hollowmere",
+    "the Windcrag Pass", "Brackenford", "the Sable Coast", "Kingsbarrow Downs", "the Frostfell", "Lanternmoor",
+    "Duskwater Vale", "the Emberreach"
   ],
   "chainTitle": [
     "The {region} Cycle",
-    "The Rise of {villain.short}"
+    "The Rise of {villain.short}",
+    "The Long Night of {region}",
+    "{^villain.short}'s Shadow",
+    "The War for {region}",
+    "The Fall of {villain.short}",
+    "Embers over {region}"
   ],
   "lieutenant": [
     "Herald of {villain.short}",
-    "{villain.short}'s Hand"
+    "{villain.short}'s Hand",
+    "Sworn Blade of {villain.short}",
+    "{villain.short}'s Gaoler",
+    "Voice of {villain.short}",
+    "Keeper of {villain.short}'s Keys",
+    "{villain.short}'s Left Eye"
   ],
   "foreshadow": [
     "Scratched into the wall: '{villain.short} waits beneath.' (No effect.)",
-    "A dying cultist whispers the name {villain.short}. +1 Fudge Point."
+    "A dying cultist whispers the name {villain.short}. +1 Fudge Point.",
+    "A banner bearing {villain.short}'s sign. Tear it down: +1 Fudge Point.",
+    "A letter in {villain.short}'s hand: the next locked door opens freely.",
+    "A statue of {villain.full}, its face chiselled away. (No effect.)",
+    "Prisoners mutter that {villain.short} is gathering an army. (No effect.)",
+    "A broken mirror shows {villain.short} for an instant. \u22121 AP, then +1 Fudge Point.",
+    "A cold wind carries laughter. Somewhere, {villain.short} knows you are coming. (No effect.)",
+    "Fresh tracks lead deeper: {villain.short}'s servants passed here today. (No effect.)"
   ]
 }
