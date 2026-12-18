@@ -780,7 +780,7 @@
     }
     chunks.forEach(function (chunk, ci) {
       while (chunk.length % 4 !== 0) { chunk.push(blankPage()); blanks++; }
-      chunk.forEach(function (p, i) { p.classList.add(i % 2 ? 'fn-verso' : 'fn-recto'); });
+      chunk.forEach(function (p, i) { p.classList.remove('fn-recto', 'fn-verso'); p.classList.add(i % 2 ? 'fn-verso' : 'fn-recto'); });
       var sides = bookletOrder(chunk.length);   // [front, back, front, back, ...]
       if (!stacked) {
         sides.forEach(function (pair, si) {
@@ -937,6 +937,44 @@
   function setStatus(msg) {
     var s = document.getElementById('status');
     if (s) s.textContent = msg;
+  }
+
+  // Lay out a flat list of already-mounted, in-order pages with the current tile/duplex
+  // settings (used by the Pocket Dungeon tab). Mirrors generate()'s modes without the
+  // date/spread logic. Returns a short description of the physical result.
+  // `makeFiller` (optional) builds one padding page; it is called while the pages are still
+  // mounted, so it may measure. Pages are rounded up to what the sheet layout needs.
+  function layoutPages(mount, pages, tile, duplex, makeFiller) {
+    if (makeFiller) {
+      var per = tile === 'booklet' || tile === 'booklet4' ? 4 : duplex && tile === '4up' ? 8 :
+        duplex && tile === '2up' ? 4 : tile === '4up' ? 4 : tile || duplex ? 2 : 1;
+      while (pages.length % per !== 0) pages.push(makeFiller());
+    }
+    document.body.classList.toggle('duplex-mode', !!duplex);
+    var help = document.getElementById('assembly');
+    if (help) help.hidden = !(duplex && tile === '2up');
+    mount.innerHTML = '';
+    _fillerIdx = 0;
+    if (tile === 'booklet' || tile === 'booklet4') {
+      var sigEl = document.getElementById('sheets-per-sig');
+      var info = layoutBooklet(mount, pages, sigEl ? Math.max(0, parseInt(sigEl.value, 10) || 0) : 0, tile === 'booklet4');
+      return info.sheets + ' sheets as ' + info.booklets + ' booklet' + (info.booklets > 1 ? 's' : '') +
+        (tile === 'booklet4' ? ' (duplex, flip long edge; cut, fold & staple)' : ' (duplex, flip short edge; fold & staple)');
+    }
+    if (duplex && tile === '4up') {
+      while (pages.length % 8 !== 0) pages.push(fillerPage());
+      layoutFourUpDuplex(mount, pages);
+      return (pages.length / 8) + ' sheets, 4-up 2-sided (flip long edge, cut in quarters)';
+    }
+    if (duplex && tile === '2up') {
+      layoutCutStack(mount, pages);
+      return mount.querySelectorAll('.sheet').length / 2 + ' sheets, 2-up 2-sided (cut & stack)';
+    }
+    if (duplex && pages.length % 2) pages.push(blankPage());
+    pages.forEach(function (p) { mount.appendChild(p); });
+    if (tile === '4up') { tileFourUp(mount); return mount.querySelectorAll('.sheet').length + ' sheets (cut in quarters)'; }
+    if (tile) { tilePages(mount); return mount.querySelectorAll('.sheet').length + ' landscape sheets (cut in half)'; }
+    return pages.length + ' pages' + (duplex ? ', 2-sided' : '');
   }
 
   var THEMES = ['theme-ocean', 'theme-blossom', 'theme-forest', 'theme-noir',
@@ -1899,7 +1937,37 @@
         if (outSel && paperSel) validateSizes(outSel, paperSel, printBtn, fitNote, tileOn());
       };
 
+      // ---- Tabs: Planner | Pocket Dungeon. Size/theme/tile controls are shared. ----
+      var activeTab = 'planner';
+      var tabBtns = document.querySelectorAll('.tabs .tab');
+      var setTab = function (name) {
+        activeTab = name;
+        Array.prototype.forEach.call(tabBtns, function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === name);
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.tab-pane'), function (p) {
+          p.hidden = p.getAttribute('data-pane') !== name;
+        });
+        // The Pocket Dungeon tab has its own filler choice.
+        var fw = document.getElementById('filler-type');
+        if (fw && fw.parentNode) fw.parentNode.hidden = name !== 'planner';
+        try { localStorage.setItem('planner-tab', name); } catch (e) { /* private mode */ }
+      };
+      Array.prototype.forEach.call(tabBtns, function (b) {
+        b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); run(); });
+      });
+      var savedTab = null;
+      try { savedTab = localStorage.getItem('planner-tab'); } catch (e) { /* private mode */ }
+      if (savedTab === 'dungeon' && global.PocketDungeon) setTab('dungeon');
+
       var run = function () {
+        if (activeTab === 'dungeon' && global.PocketDungeon) {
+          var mount = document.getElementById('pages');
+          global.PocketDungeon.generate(mount, function (pages, makeFiller) {
+            return layoutPages(mount, pages, tileOn(), !!(duplexEl && duplexEl.checked), makeFiller);
+          }, setStatus);
+          return;
+        }
         syncBranches();
         var types = [];
         ORDER.forEach(function (t) {
@@ -1929,6 +1997,14 @@
       if (duplexEl) {
         duplexEl.addEventListener('change', function () { revalidate(); run(); });
       }
+
+      // Pocket Dungeon pages are paginated by measuring, so re-flow them whenever the
+      // page size or font (theme) changes, and once web fonts have finished loading.
+      var rerunDungeon = function () { if (activeTab === 'dungeon') run(); };
+      if (outSel) outSel.addEventListener('change', rerunDungeon);
+      if (themeEl) themeEl.addEventListener('change', rerunDungeon);
+      if (global.PocketDungeon) global.PocketDungeon.init(rerunDungeon);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(rerunDungeon);
 
       revalidate();
       document.getElementById('gen').addEventListener('click', run);

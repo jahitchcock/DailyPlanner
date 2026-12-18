@@ -15,6 +15,11 @@
   <!-- ============ Control panel (screen only) ============ -->
   <div class="controls">
     <h1>&#10086; Paper Planner Generator</h1>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="planner" role="tab">Planner</button>
+      <button type="button" class="tab" data-tab="dungeon" role="tab">Pocket Dungeon</button>
+    </div>
+    <div class="tab-pane" data-pane="planner">
     <div class="row">
       <label>Start <input type="date" id="start"></label>
       <label>End <input type="date" id="end"></label>
@@ -72,6 +77,104 @@
       <label>Intentions 2 <input type="number" id="ins-intent-2" class="ins-count" value="0" min="0" max="99"></label>
       <label>Rocket ISMs 1 <input type="number" id="ins-intent-3" class="ins-count" value="0" min="0" max="99"></label>
       <label>Rocket ISMs 2 <input type="number" id="ins-intent-4" class="ins-count" value="0" min="0" max="99"></label>
+    </div>
+    </div>
+
+    <!-- ============ Pocket Dungeon hero creator (js/pocket-dungeon.js) ============ -->
+    <div class="tab-pane pd-pane" data-pane="dungeon" hidden>
+      <div class="row">
+        <label>Hero <input type="text" id="pd-name" maxlength="24" placeholder="Name"></label>
+        <label>Race <select id="pd-race"></select></label>
+        <label id="pd-bonus-wrap">+1 to <select id="pd-bonus">
+          <option value="agi">Agility</option><option value="wil">Willpower</option>
+        </select></label>
+      </div>
+      <div class="hint" id="pd-race-note"></div>
+      <div class="row">
+        <label>Profession <select id="pd-prof"></select></label>
+      </div>
+      <div class="hint" id="pd-prof-note"></div>
+      <div class="row">
+        <span class="pd-points">9 points (max 5 each):</span>
+        <label>Strength <input type="number" id="pd-str" class="ins-count" min="0" max="5"></label>
+        <label>Agility <input type="number" id="pd-agi" class="ins-count" min="0" max="5"></label>
+        <label>Willpower <input type="number" id="pd-wil" class="ins-count" min="0" max="5"></label>
+      </div>
+      <div class="row">
+        <label>HP die (best of 2d6) <input type="number" id="pd-die" class="ins-count" min="1" max="6"></label>
+        <button type="button" id="pd-roll" class="secondary">&#127922; Roll</button>
+        <span id="pd-sum" class="pd-sum"></span>
+      </div>
+      <div class="row">
+        <label>Starting kit <select id="pd-kit"></select></label>
+        <span id="pd-spell-wrap">
+          <label>Spell <select id="pd-spell1"></select></label>
+          <label>Spell <select id="pd-spell2"></select></label>
+        </span>
+      </div>
+      <div class="row">
+        <label>Tier <select id="pd-tier"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="0">Quests (PDQ)</option></select></label>
+        <label>Monsters <select id="pd-pkg"></select></label>
+        <label>Gold <input type="number" id="pd-gold" class="ins-count" min="0" max="9999"></label>
+      </div>
+      <div class="row checks">
+        <label><input type="checkbox" id="pd-pg-hero"> Hero</label>
+        <label><input type="checkbox" id="pd-pg-gear"> Trappings</label>
+        <label><input type="checkbox" id="pd-pg-tracker"> HP/AP Trackers</label>
+        <label><input type="checkbox" id="pd-pg-log"> Dungeon Log</label>
+        <label><input type="checkbox" id="pd-pg-dungen"> DUN-GEN Tables</label>
+        <label><input type="checkbox" id="pd-pg-prof"> Profession</label>
+        <label><input type="checkbox" id="pd-pg-spells"> Spells</label>
+        <label><input type="checkbox" id="pd-pg-treasure"> Treasure</label>
+        <label><input type="checkbox" id="pd-pg-rules"> How to Play</label>
+        <label><input type="checkbox" id="pd-pg-book"> Full Rulebook</label>
+        <label><input type="checkbox" id="pd-tome"> Tome of Equipment</label>
+      </div>
+      <div class="row">
+        <span class="hint">Extra pages:</span>
+        <label>Dice tables <input type="number" id="pd-dice" class="ins-count" min="0" max="20"></label>
+        <label>Notes <input type="number" id="pd-notes" class="ins-count" min="0" max="20"></label>
+        <label>Dot grid <input type="number" id="pd-dots" class="ins-count" min="0" max="20"></label>
+        <label>Grid <input type="number" id="pd-grid" class="ins-count" min="0" max="20"></label>
+        <label>Drawing <input type="number" id="pd-draw" class="ins-count" min="0" max="20"></label>
+        <label title="Pages added to fill out the last printed sheet">Filler pages <select id="pd-filler">
+          <option value="dice">Dice tables</option>
+          <option value="notes">Notes</option>
+          <option value="dots">Dot grid</option>
+          <option value="grid">Grid</option>
+          <option value="draw">Drawing</option>
+          <option value="blank">Blank</option>
+        </select></label>
+      </div>
+      <div class="row">
+        <label>Adventures <select id="pd-logs">
+          <option value="one">Chosen package only</option>
+          <option value="tier">Every package in this tier</option>
+          <option value="all">Full campaign (all 13, tiers 1&ndash;3)</option>
+        </select></label>
+        <label>Length <select id="pd-length">
+          <option value="std">Standard (30 rooms)</option>
+          <option value="short">Short (22 rooms)</option>
+        </select></label>
+        <label>Map pages per dungeon <input type="number" id="pd-maps" class="ins-count" min="0" max="20"></label>
+      </div>
+      <div class="row">
+        <button type="button" id="pd-random" class="secondary">&#127922; Random hero</button>
+        <label><input type="checkbox" id="pd-blank"> Blank sheets (fill in by hand)</label>
+      </div>
+      <div class="pd-msg" id="pd-msg" hidden></div>
+      <details class="pd-roller" id="pd-roller">
+        <summary>&#127922; Dice &amp; room roller (play at the screen)</summary>
+        <div class="row">
+          <button type="button" id="pd-r-d6" class="secondary">d6</button>
+          <button type="button" id="pd-r-d8" class="secondary">d8</button>
+          <label>Room # <input type="number" id="pd-r-room" class="ins-count" min="1" max="30" value="1"></label>
+          <button type="button" id="pd-r-gen" class="secondary">Generate room</button>
+          <button type="button" id="pd-r-loot" class="secondary">Roll treasure</button>
+          <button type="button" id="pd-r-clear" class="secondary">Clear</button>
+        </div>
+        <div class="pd-roll-log" id="pd-roll-log"></div>
+      </details>
     </div>
     <div class="row">
       <label>Theme
@@ -784,6 +887,19 @@
     <div class="page dot-grid"></div>
   </template>
 
+  <!-- ============ Pocket Dungeon page (body filled by js/pocket-dungeon.js) ============ -->
+  <template id="tpl-pd">
+    <div class="page pd-page">
+      <div class="hd">
+        <span class="title"><span class="mark"></span> <span class="js-title"></span></span>
+        <span class="ornament"></span>
+      </div>
+      <div class="pd-body"></div>
+    </div>
+  </template>
+
+  <script src="js/pocket-dungeon-expansions.js"></script>
+  <script src="js/pocket-dungeon.js"></script>
   <script src="js/planner.js"></script>
   <script>Planner.initGenerator();</script>
 </body>

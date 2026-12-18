@@ -1733,3 +1733,210 @@ body.size-fieldnotes .page::before { display: none; }
 body.size-fieldnotes .page { padding: 8mm 6mm; }
 body.size-fieldnotes .page.fn-recto { padding-left: 11mm; }
 body.size-fieldnotes .page.fn-verso { padding-right: 11mm; }
+
+/* ============ Control panel tabs (Planner | Pocket Dungeon) ============ */
+.controls .tabs { display: flex; gap: 4px; margin: -2px 0 8px; border-bottom: 1px solid var(--box-border); }
+.controls .tabs .tab {
+  background: transparent; color: var(--muted); border: 1px solid transparent; border-bottom: none;
+  border-radius: 4px 4px 0 0; padding: 5px 14px; margin-bottom: -1px;
+}
+.controls .tabs .tab:hover { color: var(--accent-soft); }
+.controls .tabs .tab.active { background: var(--box-bg); color: var(--ink); border-color: var(--box-border); border-bottom: 1px solid var(--box-bg); }
+.controls .tab-pane[hidden], .controls [hidden] { display: none !important; }
+.controls input[type="text"] {
+  font-family: var(--font-body); font-size: 10pt; padding: 3px 6px;
+  border: 1px solid var(--box-border); border-radius: 4px; background: var(--box-bg); color: var(--ink);
+}
+.pd-pane .hint { margin-top: -4px; }
+.pd-pane .pd-points { font-size: 10pt; color: var(--accent-soft); }
+.pd-pane .pd-sum { font-size: 9.5pt; }
+.pd-pane #pd-spell-wrap label { margin-right: 10px; }
+.pd-msg { font-size: 9pt; color: #b3412f; margin-top: 4px; }
+
+/* ============ Pocket Dungeon pages ============ */
+.page.pd-page { flex-direction: column; --pd-cell: 5mm; --pd-fs: 8pt; }
+.pd-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; font-size: var(--pd-fs); line-height: 1.3; }
+.pd-page h4.label small, .pd-page .pd-tn, .pd-page small { text-transform: none; letter-spacing: 0; font-size: 0.85em; color: var(--muted); }
+.pd-page h4.label { margin: 2.5mm 0 1mm; }
+.pd-note { font-size: 0.85em; font-style: italic; color: var(--muted); margin-top: 1.5mm; }
+
+/* fields + stat boxes */
+.pd-fields { display: flex; flex-direction: column; gap: 1.2mm; }
+.pd-field { display: flex; align-items: flex-end; gap: 2mm; flex: 1; }
+.pd-flabel { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-soft); white-space: nowrap; }
+.pd-fval { flex: 1; border-bottom: 1px dotted var(--line); min-height: 1.35em; color: var(--accent-deep); font-size: 1.1em; padding-left: 1mm; }
+.pd-pair { display: flex; gap: 3mm; }
+.pd-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; flex: 1 1 auto; max-height: 50mm; }
+.pd-stat {
+  border: 1px solid var(--box-border); border-radius: 3px; background: var(--box-bg);
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 10mm; flex: 1;
+}
+.pd-slabel { position: absolute; top: 0.6mm; left: 1.2mm; font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-soft); }
+.pd-ssub { position: absolute; bottom: 0.5mm; right: 1.2mm; font-size: 0.65em; color: var(--cell-num); }
+.pd-sval { font-size: 1.9em; color: var(--accent-deep); line-height: 1; }
+.pd-vitals { display: flex; flex-direction: column; gap: 2mm; margin-top: 2.5mm; flex: 1 1 auto; max-height: 40mm; }
+.pd-vital { display: flex; gap: 2mm; flex: 1; align-items: stretch; }
+.pd-vital > .pd-slabel { position: static; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; }
+.pd-vbox {
+  flex: 1; border: 1px solid var(--box-border); border-radius: 3px; background: var(--box-bg);
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 10mm;
+}
+.pd-vbox.pd-vcur { flex: 2; background: var(--accent-bg); border-color: var(--accent-border); }
+.pd-vcap { position: absolute; top: 0.5mm; left: 1.2mm; font-size: 0.65em; text-transform: uppercase; color: var(--accent-soft); }
+.pd-pts { margin-top: 2.5mm; flex: 0 0 auto; }
+.pd-pts .pd-stat { min-height: 13mm; }
+
+/* trappings */
+.pd-eq { display: flex; align-items: flex-end; gap: 1.5mm; border-bottom: 1px solid var(--line-solid); min-height: 6mm; padding-bottom: 0.4mm; }
+.pd-eqk { font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-soft); min-width: 11mm; }
+.pd-eqn { flex: 1; color: var(--accent-deep); }
+.pd-rdh, .pd-hnd, .pd-a { display: inline-flex; gap: 0.6mm; align-items: flex-end; }
+.pd-rdh i, .pd-hnd i, .pd-a i { font-style: normal; font-size: 0.7em; color: var(--accent-soft); }
+.pd-rdh b, .pd-hnd b, .pd-a b { font-weight: normal; min-width: 3.2mm; border-bottom: 1px dotted var(--line); text-align: center; color: var(--accent-deep); margin-right: 0.8mm; }
+.pd-asp { font-size: 0.7em; color: var(--cell-num); border-bottom: 1px dotted var(--line); padding: 1.6mm 0 0 12.5mm; }
+.pd-lines { display: flex; flex-direction: column; flex: 1 1 auto; }
+.pd-line { flex: 1; min-height: 5mm; max-height: 8mm; border-bottom: 1px dotted var(--line); display: flex; align-items: flex-end; color: var(--accent-deep); }
+
+/* dungeon log */
+.pd-pkg { font-size: 0.85em; color: var(--muted); margin-bottom: 1mm; }
+.pd-mon { display: grid; grid-template-columns: 9mm 1fr repeat(6, 6mm); gap: 0.6mm; align-items: end; border-bottom: 1px solid var(--line-solid); padding-top: 1.2mm; }
+.pd-mon > span:not(.pd-mname) { text-align: center; }
+.pd-mon > span:first-child { text-align: left; color: var(--accent-soft); font-size: 0.85em; }
+.pd-mon-head { font-size: 0.7em; text-transform: uppercase; color: var(--accent-soft); border-bottom: 1px solid var(--accent); padding-top: 0; }
+.pd-mon-head > span:first-child { font-size: 1em; }
+.pd-mname { color: var(--accent-deep); }
+.pd-boss .pd-mname { font-weight: bold; }
+.pd-mspec { font-size: 0.72em; font-style: italic; color: var(--muted); min-height: 1.1em; padding-left: 9.6mm; }
+.pd-ticks { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.8mm; }
+.pd-ticks span {
+  aspect-ratio: 1; border: 1px solid var(--box-border); background: var(--box-bg); border-radius: 2px;
+  font-size: 0.62em; color: var(--cell-num); display: flex; align-items: center; justify-content: center;
+}
+.pd-ticks span.pd-fifth { background: var(--accent-bg); border-color: var(--accent); }
+.pd-ticks span.pd-bossroom { color: var(--accent-deep); font-size: 0.9em; }
+
+/* flowed reference pages */
+.pd-blk { flex: 0 0 auto; }
+.pd-dungen .pd-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3mm; align-content: start; }
+.pd-dungen .pd-wide { grid-column: 1 / -1; }
+.pd-tbl { margin-bottom: 2mm; }
+.pd-th { display: flex; justify-content: space-between; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-soft); border-bottom: 1px solid var(--accent); }
+.pd-tr { display: grid; grid-template-columns: 9mm 1fr; border-bottom: 1px dotted var(--line); }
+.pd-tr span:first-child, .pd-roll { color: var(--accent-deep); }
+.pd-tn { font-style: italic; }
+.pd-row { display: flex; gap: 2mm; border-bottom: 1px dotted var(--line); padding: 0.5mm 0; }
+.pd-roll { min-width: 6mm; flex: 0 0 auto; }
+.pd-tag { font-style: italic; color: var(--muted); margin-bottom: 1mm; }
+.pd-ul { margin: 0; padding-left: 4mm; }
+.pd-abil, .pd-spell { border-bottom: 1px dotted var(--line); padding: 0.8mm 0; }
+.pd-ap { font-size: 0.8em; color: var(--accent-soft); }
+.pd-base { font-size: 0.8em; color: var(--accent-deep); }
+.pd-now { font-size: 0.75em; color: var(--cell-num); white-space: nowrap; }
+.pd-ring { display: inline-block; width: 2.4mm; height: 2.4mm; border: 1px solid var(--accent); border-radius: 50%; margin-right: 1mm; vertical-align: -0.2mm; }
+.pd-ring.pd-have { background: var(--accent); }
+.pd-li { padding: 0.4mm 0 0.4mm 3mm; position: relative; }
+.pd-li::before { content: "\2022"; position: absolute; left: 0.5mm; color: var(--accent); }
+.pd-credit { margin-top: 2mm; font-size: 0.75em; font-style: italic; color: var(--cell-num); }
+
+/* map */
+.pd-map-page .pd-body { align-items: center; }
+.pd-legend { font-size: 0.7em; color: var(--muted); margin-bottom: 1mm; align-self: stretch; text-align: center; }
+.pd-map {
+  flex: 1 1 auto; align-self: stretch; position: relative; box-sizing: content-box;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: var(--pd-cell) var(--pd-cell);
+  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.pd-map[style*="width"] { align-self: center; }
+.pd-entry { position: absolute; border-bottom: 2px solid var(--ink); box-sizing: border-box; }
+.pd-entry::after {
+  content: ""; position: absolute; left: 25%; right: 25%; bottom: -1.2mm; height: 2mm;
+  background: var(--bg); border: 1px solid var(--ink);
+}
+
+/* Mini / Field Notes: smaller type and grid */
+body.size-mini .page.pd-page { --pd-cell: 4mm; --pd-fs: 5.6pt; }
+body.size-mini .pd-page h4.label { margin: 1.6mm 0 0.6mm; }
+body.size-mini .pd-mon { grid-template-columns: 6.5mm 1fr repeat(6, 3.6mm); gap: 0.3mm; }
+body.size-mini .pd-mspec { padding-left: 6.8mm; }
+body.size-mini .pd-stat, body.size-mini .pd-vbox { min-height: 8mm; }
+body.size-mini .pd-pts .pd-stat { min-height: 9mm; }
+body.size-mini .pd-eq { min-height: 4.4mm; }
+body.size-mini .pd-eqk { min-width: 8mm; }
+body.size-mini .pd-asp { padding-left: 9.5mm; }
+body.size-mini .pd-line { min-height: 3.8mm; }
+body.size-mini .pd-tr { grid-template-columns: 6mm 1fr; }
+body.size-mini .pd-ticks { gap: 0.5mm; }
+
+/* Pocket Dungeon rulebook + adventures */
+.pd-p { margin: 0 0 1.2mm; text-align: justify; hyphens: auto; }
+.pd-ex { margin: 0.5mm 0 1.5mm; padding: 1mm 1.5mm; background: var(--accent-bg); border-left: 2px solid var(--accent); font-size: 0.92em; }
+.pd-page h4.label.pd-h-prof { font-size: 1.15em; letter-spacing: 0.1em; color: var(--accent-deep); border-bottom: 1px solid var(--accent); margin-top: 3mm; }
+.pd-pk-name { margin-top: 1.5mm; font-weight: bold; color: var(--accent-soft); }
+.pd-mm { display: flex; gap: 2mm; border-bottom: 1px dotted var(--line); padding: 0.5mm 0; }
+.pd-mm .pd-roll { min-width: 6mm; }
+.pd-path-row .pd-ring { margin-top: 0.4mm; flex: 0 0 auto; }
+.pd-page .pd-pkg + .pd-legend { margin-top: 0; }
+.pd-path .pd-body { line-height: 1.15; }
+.pd-path .pd-path-row { padding: 0.2mm 0; }
+.pd-path h4.label { margin: 1.2mm 0 0.3mm !important; }
+
+/* Pocket Dungeon expansions: quests, trackers, dice tables, Tome, roller */
+.pd-ticks span.pd-poi { color: var(--accent-deep); font-weight: bold; border-style: dashed; border-color: var(--accent); }
+.pd-ticks span.pd-extra { border-style: dotted; background: transparent; color: var(--line); }
+.pd-intro { font-style: italic; }
+.pd-qt { flex: 1; text-align: right; font-size: 0.85em; color: var(--ink); }
+.pd-charge { display: flex; align-items: flex-end; gap: 1.2mm; margin: 1mm 0; }
+.pd-cname { flex: 1; border-bottom: 1px dotted var(--line); min-height: 4.5mm; }
+.pd-charge i { width: 3.4mm; height: 3.4mm; border: 1px solid var(--accent); border-radius: 50%; flex: 0 0 auto; }
+.pd-charge i.pd-sq { border-radius: 1px; border-color: var(--box-border); }
+.pd-dice-page .pd-body { align-items: stretch; }
+.pd-dice { flex: 1 1 auto; display: grid; gap: 0; align-content: start; border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); }
+.pd-dice span { display: flex; align-items: baseline; justify-content: center; gap: 0.3mm; line-height: 1; padding-top: 0.15em; }
+.pd-dice span.pd-sep { border-right: 1px dotted var(--line); }
+.pd-dice span.pd-z { background: var(--accent-bg); }
+.pd-dice b { font-size: 1.05em; font-weight: normal; color: var(--ink); }
+.pd-dice i { font-size: 0.72em; font-style: normal; color: var(--accent-soft); }
+.pd-roller { margin-top: 8px; border-top: 1px dashed var(--box-border); padding-top: 6px; }
+.pd-roller summary { cursor: pointer; font-size: 10pt; color: var(--accent-soft); }
+.pd-roll-log { font-size: 9pt; max-height: 260px; overflow-y: auto; }
+.pd-roll-log > div { padding: 4px 0; border-bottom: 1px dotted var(--line); }
+.pd-roll-log > div:first-child { background: var(--accent-bg); }
+.pd-roll-log small { color: var(--muted); }
+.pd-dice-help { font-size: 0.85em; background: var(--accent-bg); border-left: 2px solid var(--accent); padding: 1mm 1.5mm; margin-bottom: 1.5mm; line-height: 1.25; }
+.pd-dice-help ol { margin: 0.5mm 0 0; padding-left: 3.5mm; }
+.pd-dice-help li { margin: 0.2mm 0; }
+
+/* ---- Pocket Dungeon extra / filler pages: Notes, Dot grid, Grid, Drawing ---- */
+.pd-extra-page { --pd-rule: 6mm; }
+body.size-mini .pd-extra-page { --pd-rule: 5mm; }
+.pd-notes, .pd-dots, .pd-grid, .pd-draw { flex: 1 1 auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pd-notes {
+  background-image: repeating-linear-gradient(transparent 0, transparent calc(var(--pd-rule) - 1px),
+    var(--line-solid) calc(var(--pd-rule) - 1px), var(--line-solid) var(--pd-rule));
+}
+.pd-dots {
+  background-image: radial-gradient(circle, var(--line) 0.45mm, transparent 0.5mm);
+  background-size: 5mm 5mm; background-position: 2.5mm 2.5mm;
+}
+.pd-grid {
+  background-image:
+    repeating-linear-gradient(var(--line-solid) 0, var(--line-solid) 1px, transparent 1px, transparent 5mm),
+    repeating-linear-gradient(90deg, var(--line-solid) 0, var(--line-solid) 1px, transparent 1px, transparent 5mm);
+  border-right: 1px solid var(--line-solid); border-bottom: 1px solid var(--line-solid);
+}
+.pd-draw-title { border-bottom: 1px solid var(--line-solid); height: 6mm; margin-bottom: 2mm; display: flex; align-items: flex-end; }
+.pd-draw-title span { font-size: 0.75em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.pd-draw { border: 1px solid var(--box-border); border-radius: 4px; background: var(--box-bg); }
+
+/* Hero page: starting ("base") value in a small corner box; the big area is for the current value */
+.pd-start { position: absolute; top: calc(1mm + 0.95em); left: 1.2mm; display: inline-flex; align-items: center; gap: 0.6mm; flex-direction: row-reverse; }
+.pd-start b {
+  font-weight: normal; font-size: 0.95em; color: var(--accent-deep); line-height: 1;
+  min-width: 4.4mm; height: 3.8mm; padding: 0 0.6mm; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--box-border); border-radius: 2px; background: var(--bg, #fff);
+}
+.pd-field .pd-start { position: static; align-self: flex-end; }
+body.size-mini .pd-start b { min-width: 3.6mm; height: 3.1mm; }
