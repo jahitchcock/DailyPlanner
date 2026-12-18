@@ -66,8 +66,91 @@
     return Math.floor(mulberry32((seed ^ Math.imul(i + 1, 0x9E3779B1)) >>> 0)() * 4294967296) >>> 0;
   }
 
+  // ---- text grammar: "{key}" from the context object (dot paths), else a random pick from
+  // the grammar list of that name, expanded recursively. "{^key}" capitalises the result. ----
+  function lookup(obj, path) {
+    var parts = path.split('.');
+    for (var i = 0; i < parts.length; i++) { if (obj === null || obj === undefined) return undefined; obj = obj[parts[i]]; }
+    return obj;
+  }
+  function expand(tpl, ctx, grammar, r, depth) {
+    depth = depth || 0;
+    return String(tpl).replace(/\{(\^?)([A-Za-z0-9_.]+)\}/g, function (whole, cap, key) {
+      var v = lookup(ctx, key);
+      if ((v === undefined || v === null) && grammar && grammar[key] && grammar[key].length) v = r.pick(grammar[key]);
+      if (v === undefined || v === null) return whole;   // left visible so tests catch it
+      v = String(v);
+      if (depth < 8 && v.indexOf('{') !== -1) v = expand(v, ctx, grammar, r, depth + 1);
+      return cap ? v.charAt(0).toUpperCase() + v.slice(1) : v;
+    });
+  }
+
+  // ---- content checks ----
+  // Slots the generator itself provides (everything else must be a text.json list).
+  var CTX_KEYS = ['place', 'region', 'lair', 'tier', 'difficulty', 'n', 'k', 'gold', 'dmg', 'heal', 'range',
+    'from', 'to', 'attr', 'extra', 'payDef', 'payHp', 'br', 'm1', 'm2', 'm3', 'target.one', 'target.many',
+    'boss.short', 'boss.full', 'boss.title', 'patron.full', 'patron.title', 'patron.name', 'patron.trait',
+    'villain.short', 'villain.full', 'theme.name'];
+  var REQUIRED = {
+    themes: ['id', 'tags', 'name', 'places', 'lairs', 'flavor'],
+    monsters: ['id', 'tags', 'bands', 'abilities'],
+    bosses: ['id', 'tags', 'names', 'titles', 'abilities'],
+    objectives: ['id', 'targets', 'goal', 'rule', 'payoff', 'bonus', 'room'],
+    hazards: ['id', 'text'],
+    rooms: ['id', 'kind', 'name', 'text']
+  };
+  function hasAll(e, keys) { return e && keys.every(function (k) { return e[k] !== undefined && e[k] !== null; }); }
+  function clean(content) {
+    var c = {};
+    Object.keys(content).forEach(function (k) { c[k] = content[k]; });
+    Object.keys(REQUIRED).forEach(function (k) {
+      c[k] = (c[k] || []).filter(function (e) {
+        if (!hasAll(e, REQUIRED[k])) return false;
+        if (k === 'monsters' && e.bands.length !== 3) return false;
+        return true;
+      });
+    });
+    c.npcs = c.npcs || { patrons: [], names: [], traits: [] };
+    c.text = c.text || {};
+    c.scaling = c.scaling || {};
+    return c;
+  }
+  function strings(x, out) {
+    if (typeof x === 'string') out.push(x);
+    else if (Array.isArray(x)) x.forEach(function (y) { strings(y, out); });
+    else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { strings(x[k], out); });
+    return out;
+  }
+  function validate(c) {
+    var problems = [];
+    var all = strings([c.themes, c.monsters, c.bosses, c.objectives, c.hazards, c.rooms, c.npcs, c.text], []);
+    all.forEach(function (s) {
+      var re = /\{\^?([A-Za-z0-9_.]+)\}/g, m;
+      while ((m = re.exec(s))) {
+        if (CTX_KEYS.indexOf(m[1]) === -1 && !(c.text[m[1]] && c.text[m[1]].length)) problems.push('unknown slot {' + m[1] + '} in: ' + s);
+      }
+    });
+    (c.themes || []).forEach(function (t) {
+      if (!pool(c.monsters, t.tags, 3).length) problems.push('theme ' + t.id + ' has no matching monster family');
+      if (!pool(c.bosses, t.tags, 3).length) problems.push('theme ' + t.id + ' has no matching boss');
+    });
+    ['1', '2', '3'].forEach(function (t) {
+      var s = c.scaling.tiers && c.scaling.tiers[t];
+      if (!s || !s.bands || s.bands.length !== 3 || !s.boss) problems.push('scaling.tiers.' + t + ' is incomplete');
+    });
+    return problems;
+  }
+
+  // ---- tag matching: untagged entries fit anything; minTier gates stronger entries ----
+  function fits(e, tags) {
+    return !e.tags || !e.tags.length || e.tags.some(function (t) { return tags.indexOf(t) !== -1; });
+  }
+  function pool(list, tags, tier) {
+    return (list || []).filter(function (e) { return fits(e, tags) && (!e.minTier || e.minTier <= tier); });
+  }
+
   var api = { encode: encode, parseCode: parseCode, newCode: newCode, rng: rng, subSeed: subSeed,
-              DIFFS: DIFFS, CHAINS: CHAINS };
+              expand: expand, clean: clean, validate: validate, DIFFS: DIFFS, CHAINS: CHAINS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AdventureGen = api;
 })(typeof window !== 'undefined' ? window : this);

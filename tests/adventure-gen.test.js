@@ -44,5 +44,29 @@ test('rng is deterministic per seed', function () {
   assert.notDeepStrictEqual(sa, [c.int(1000), c.int(1000), c.int(1000)]);
 });
 
+test('expand fills context, grammar, nested slots and capitals', function () {
+  var g = { greet: ['hello {who}'] };
+  var out = AG.expand('{^greet}, {patron.name}!', { who: 'there', patron: { name: 'Wenna' } }, g, AG.rng(1));
+  assert.strictEqual(out, 'Hello there, Wenna!');
+});
+
+test('expand leaves unknown slots visible', function () {
+  assert.strictEqual(AG.expand('a {nope} b', {}, {}, AG.rng(1)), 'a {nope} b');
+});
+
+test('clean drops malformed entries and validate reports unknown slots', function () {
+  var c = AG.clean({
+    themes: [{ id: 't', tags: ['x'], name: 'T', places: ['the Pit'], lairs: ['the Hole'], flavor: ['Dark.'] }, { id: 'bad' }],
+    monsters: [{ id: 'm', tags: ['x'], bands: [{ name: 'A' }, { name: 'B' }, { name: 'C' }], abilities: [] }, { id: 'm2', bands: [] }],
+    bosses: [{ id: 'b', tags: ['x'], names: ['Vex'], titles: ['the Bad'], r: 1, m: 1, abilities: [{ t: 'bites' }] }],
+    objectives: [], hazards: [], rooms: [], npcs: { patrons: [], names: [], traits: [] },
+    text: { hook: ['{mystery}'] }, scaling: {}
+  });
+  assert.strictEqual(c.themes.length, 1);
+  assert.strictEqual(c.monsters.length, 1);
+  var problems = AG.validate(c);
+  assert.ok(problems.some(function (p) { return /\{mystery\}/.test(p); }), problems.join('\n'));
+});
+
 module.exports = { test: test, AG: AG, assert: assert, fs: fs, path: path };
 process.on('exit', function () { if (failures) { console.log(failures + ' failed'); process.exitCode = 1; } });
