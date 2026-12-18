@@ -1,9 +1,44 @@
 [
-  { "id": "spring", "kind": "rest", "name": "Hidden Spring", "text": "Once, after combat, rest here: recover {heal} HP and all AP." },
-  { "id": "camp", "kind": "rest", "name": "Old Campsite", "text": "Once, rest here: recover {heal} HP." },
-  { "id": "ambush", "kind": "ambush", "name": "Ambush", "text": "+{extra} {m2} burst in as you enter; they act first." },
-  { "id": "ledge", "kind": "test", "name": "Crumbling Ledge", "text": "Test {attr} (roll d6 \u2264 {attr}) to cross, or take {dmg} damage (ignores armor)." },
-  { "id": "journal", "kind": "lore", "name": "Torn Journal", "text": "A survivor's notes: the next locked door you meet opens freely." },
-  { "id": "cache", "kind": "loot", "name": "Forgotten Cache", "text": "After combat, roll twice on the Loot Check and keep the better result." },
-  { "id": "shrine", "kind": "shrine", "name": "Wayside Shrine", "text": "Pray once: +1 Fudge Point." }
+  {
+    "id": "spring",
+    "kind": "rest",
+    "name": "Hidden Spring",
+    "text": "Once, after combat, rest here: recover {heal} HP and all AP."
+  },
+  {
+    "id": "camp",
+    "kind": "rest",
+    "name": "Old Campsite",
+    "text": "Once, rest here: recover {heal} HP."
+  },
+  {
+    "id": "ambush",
+    "kind": "ambush",
+    "name": "Ambush",
+    "text": "+{gang} in this room, and they act first."
+  },
+  {
+    "id": "ledge",
+    "kind": "test",
+    "name": "Crumbling Ledge",
+    "text": "Test {attr} (roll d6 ≤ {attrShort}) to cross, or take {dmg} damage (ignores armor)."
+  },
+  {
+    "id": "journal",
+    "kind": "lore",
+    "name": "Torn Journal",
+    "text": "A survivor's notes: the next locked door you meet opens freely."
+  },
+  {
+    "id": "cache",
+    "kind": "loot",
+    "name": "Forgotten Cache",
+    "text": "After combat, roll twice on the Loot Check and keep the better result."
+  },
+  {
+    "id": "shrine",
+    "kind": "shrine",
+    "name": "Wayside Shrine",
+    "text": "Pray once: +1 Fudge Point."
+  }
 ]

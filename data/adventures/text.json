@@ -1,11 +1,40 @@
 {
-  "title": ["{^place}", "The Shadow over {region}", "{^boss.short}'s Last Stand"],
-  "hook": ["Since the last new moon, {m1} have been coming out of {place} at night.", "Three travellers went into {place} last week. Only their mule came back."],
-  "motive": ["{patron.full}, {patron.trait}, wants it ended before the harvest.", "{patron.full}, {patron.trait}, lost family to {boss.short}."],
-  "offer": ["The reward is everything in the village strongbox.", "The patron promises {gold} gold and a warm bed."],
-  "twist": ["the patron knew {boss.short} once, and asks you to bring back a ring from room 30.", "a rival adventurer is ahead of you: every chest in rooms 1\u20139 is already open."],
-  "region": ["the Greywood", "the Saltmere fens", "the Copper Hills"],
-  "chainTitle": ["The {region} Cycle", "The Rise of {villain.short}"],
-  "lieutenant": ["Herald of {villain.short}", "{villain.short}'s Hand"],
-  "foreshadow": ["Scratched into the wall: '{villain.short} waits beneath.' (No effect.)", "A dying cultist whispers the name {villain.short}. +1 Fudge Point."]
+  "title": [
+    "{^place}",
+    "The Shadow over {region}",
+    "{^boss.short}'s Last Stand"
+  ],
+  "hook": [
+    "Since the last new moon, {m1s} have been coming out of {place} at night.",
+    "Three travellers went into {place} last week. Only their mule came back."
+  ],
+  "motive": [
+    "{patron.full}, {patron.trait}, wants it ended before the harvest.",
+    "{patron.full}, {patron.trait}, lost family to {boss.short}."
+  ],
+  "offer": [
+    "The reward is everything in the village strongbox.",
+    "The patron promises {gold} gold and a warm bed."
+  ],
+  "twist": [
+    "the patron knew {boss.short} once, and asks you to bring back a ring from room 30.",
+    "a rival adventurer is ahead of you: every chest in rooms 1–9 is already open."
+  ],
+  "region": [
+    "the Greywood",
+    "the Saltmere fens",
+    "the Copper Hills"
+  ],
+  "chainTitle": [
+    "The {region} Cycle",
+    "The Rise of {villain.short}"
+  ],
+  "lieutenant": [
+    "Herald of {villain.short}",
+    "{villain.short}'s Hand"
+  ],
+  "foreshadow": [
+    "Scratched into the wall: '{villain.short} waits beneath.' (No effect.)",
+    "A dying cultist whispers the name {villain.short}. +1 Fudge Point."
+  ]
 }

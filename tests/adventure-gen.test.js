@@ -82,5 +82,73 @@ test('shipped content validates cleanly', function () {
   assert.deepStrictEqual(problems, []);
 });
 
+function allStrings(x, out) {
+  if (typeof x === 'string') out.push(x);
+  else if (Array.isArray(x)) x.forEach(function (y) { allStrings(y, out); });
+  else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { allStrings(x[k], out); });
+  return out;
+}
+function questsOf(r) { return r.chain ? r.quests : [r]; }
+
+test('same code, same quest', function () {
+  var code = AG.encode(777, 2, 'normal', 1);
+  assert.deepStrictEqual(AG.generate(code, CONTENT), AG.generate(code, CONTENT));
+});
+
+test('quest has the shape pocket-dungeon.js expects', function () {
+  var q = AG.generate(AG.encode(5, 1, 'normal', 1), CONTENT);
+  ['id', 'code', 'name', 'intro', 'preview'].forEach(function (k) { assert.strictEqual(typeof q[k], 'string', k); });
+  assert.strictEqual(q.native, true); assert.strictEqual(q.generated, true); assert.strictEqual(q.tier, 1);
+  assert.strictEqual(q.m.length, 4);
+  q.m.forEach(function (row) { assert.ok(row.length === 7 || row.length === 8); });
+  assert.deepStrictEqual(q.dungen, []); assert.deepStrictEqual(q.treasure, []);
+  assert.ok(q.pois.some(function (p) { return p[0] === '30'; }));
+});
+
+test('10,000 codes: no holes, legal rooms, stats inside the guard rails', function () {
+  var L = CONTENT.scaling.limits;
+  for (var i = 0; i < 10000; i++) {
+    var tier = 1 + (i % 3), diff = AG.DIFFS[Math.floor(i / 3) % 3], chain = AG.CHAINS[Math.floor(i / 9) % 4];
+    var r = AG.generate(AG.encode(i * 7919 % 24000000, tier, diff, chain), CONTENT);
+    questsOf(r).forEach(function (q) {
+      allStrings(q, []).forEach(function (s) {
+        assert.ok(s.length > 0, 'empty string in ' + q.code);
+        assert.ok(!/\{[^}]*\}|\bundefined\b|\bNaN\b|\bnull\b/.test(s), 'bad text in ' + q.code + ': ' + s);
+      });
+      var rooms = q.pois.map(function (p) { return +p[0]; });
+      rooms.forEach(function (n) { assert.ok(n >= 1 && n <= 30, q.code + ' room ' + n); });
+      assert.strictEqual(new Set(rooms).size, rooms.length, q.code + ' duplicate room');
+      assert.ok(q.pois.some(function (p) { return +p[0] < 20 && /rest|recover/i.test(p[2]); }), q.code + ' needs a rest room before 20');
+      q.m.forEach(function (row) {
+        assert.ok(row[1] >= L.def[0] && row[1] <= L.def[1], q.code + ' def ' + row[1]);
+        assert.ok(row[2] >= L.hp[0] && row[2] <= L.hp[1], q.code + ' hp ' + row[2]);
+      });
+    });
+  }
+});
+
+test('difficulty ordering: hard >= normal >= story on average', function () {
+  [1, 2, 3].forEach(function (tier) {
+    var avg = {};
+    AG.DIFFS.forEach(function (d) {
+      var sum = 0, n = 0;
+      for (var s = 0; s < 300; s++) {
+        AG.generate(AG.encode(s, tier, d, 1), CONTENT).m.forEach(function (row) { sum += row[1] + row[2]; n++; });
+      }
+      avg[d] = sum / n;
+    });
+    assert.ok(avg.hard >= avg.normal && avg.normal >= avg.story, JSON.stringify(avg));
+  });
+});
+
+test('chains: right length, rising tier capped at 3, villain is the last boss', function () {
+  var r = AG.generate(AG.encode(31337, 1, 'normal', 5), CONTENT);
+  assert.strictEqual(r.chain, true);
+  assert.deepStrictEqual(r.quests.map(function (q) { return q.tier; }), [1, 1, 2, 2, 3]);
+  var last = r.quests[4];
+  assert.ok(last.m[3][0].indexOf(r.villain) === 0, last.m[3][0] + ' vs ' + r.villain);
+  r.quests.slice(0, 4).forEach(function (q) { assert.ok(q.intro.indexOf(r.patron) !== -1 || q.setup.join(' ').indexOf(r.patron) !== -1); });
+});
+
 module.exports = { test: test, AG: AG, assert: assert, fs: fs, path: path };
 process.on('exit', function () { if (failures) { console.log(failures + ' failed'); process.exitCode = 1; } });

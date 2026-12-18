@@ -1092,6 +1092,7 @@ Add `rescue` (escort rule like TB1), `carry` (carry an item to room 30, like TB5
 - rooms: at least 3 rest, 3 ambush, 4 test, 4 lore, 3 loot, 3 shrine (keep rest texts containing "rest" or "recover").
 - npcs: 12+ patrons (tagged where it matters), 20+ names, 12+ traits (patrons × names ≥ 40 distinct quest-givers).
 - text.json: at least 12 titles, 20 hooks, 20 motives, 12 offers, 15 twists, 12 regions, 6 chainTitles, 6 lieutenants, 8 foreshadows.
+- Every band has `name` (plural) and `one` (singular). In text, `{m1}`–`{m3}` are singular and `{m1s}`–`{m3s}` plural; `{gang}` is a counted group ("2 Goblin Archers"); tests use `Test {attr} (roll d6 ≤ {attrShort})`. Chain quests never share a title.
 - Rules the tests rely on: every `motive` names `{patron.full}`; `title`, `hook`, `motive`, `offer`, `twist` never use `{villain.*}` (only chain-only lists `chainTitle`, `lieutenant`, `foreshadow` may); every `rest` room text contains "rest" or "recover".
 
 - [ ] **Step 7: Run tests**

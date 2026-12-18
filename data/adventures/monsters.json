@@ -1,23 +1,113 @@
 [
-  { "id": "dead", "tags": ["undead"],
-    "bands": [{ "name": "Skeletons", "m": 2 }, { "name": "Crypt Zombies" }, { "name": "Barrow Wights" }],
+  {
+    "id": "dead",
+    "tags": [
+      "undead"
+    ],
+    "bands": [
+      {
+        "name": "Skeletons",
+        "m": 2,
+        "one": "Skeleton"
+      },
+      {
+        "name": "Crypt Zombies",
+        "one": "Crypt Zombie"
+      },
+      {
+        "name": "Barrow Wights",
+        "one": "Barrow Wight"
+      }
+    ],
     "abilities": [
-      { "t": "grabs you; you cannot move next round.", "band": 1 },
-      { "t": "Grave Chill \u2014 you cannot heal HP until combat ends.", "band": 2 },
-      { "t": "+1 to any # Monsters result of 1 or more.", "band": 0, "passive": true }
-    ] },
-  { "id": "goblins", "tags": ["humanoid"],
-    "bands": [{ "name": "Goblin Sneaks", "m": 2 }, { "name": "Goblin Archers", "r": 3 }, { "name": "Worg Riders", "m": 3 }],
+      {
+        "t": "grabs you; you cannot move next round.",
+        "band": 1
+      },
+      {
+        "t": "Grave Chill — you cannot heal HP until combat ends.",
+        "band": 2
+      },
+      {
+        "t": "+1 to any # Monsters result of 1 or more.",
+        "band": 0,
+        "passive": true
+      }
+    ]
+  },
+  {
+    "id": "goblins",
+    "tags": [
+      "humanoid"
+    ],
+    "bands": [
+      {
+        "name": "Goblin Sneaks",
+        "m": 2,
+        "one": "Goblin Sneak"
+      },
+      {
+        "name": "Goblin Archers",
+        "r": 3,
+        "one": "Goblin Archer"
+      },
+      {
+        "name": "Worg Riders",
+        "m": 3,
+        "one": "Worg Rider"
+      }
+    ],
     "abilities": [
-      { "t": "+1 to any # Monsters result of 1 or more.", "band": 0, "passive": true },
-      { "t": "a second arrow (R{range} D2).", "band": 1 },
-      { "t": "the worg drags you 1 square.", "band": 2 }
-    ] },
-  { "id": "swampkin", "tags": ["beast", "water"],
-    "bands": [{ "name": "Giant Frogs", "m": 2 }, { "name": "Lizardfolk" }, { "name": "Lizardfolk Shamans", "r": 3 }],
+      {
+        "t": "+1 to any # Monsters result of 1 or more.",
+        "band": 0,
+        "passive": true
+      },
+      {
+        "t": "a second arrow (R{range} D2).",
+        "band": 1
+      },
+      {
+        "t": "the worg drags you 1 square.",
+        "band": 2
+      }
+    ]
+  },
+  {
+    "id": "swampkin",
+    "tags": [
+      "beast",
+      "water"
+    ],
+    "bands": [
+      {
+        "name": "Giant Frogs",
+        "m": 2,
+        "one": "Giant Frog"
+      },
+      {
+        "name": "Lizardfolk",
+        "one": "Lizardfolk warrior"
+      },
+      {
+        "name": "Lizardfolk Shamans",
+        "r": 3,
+        "one": "Lizardfolk Shaman"
+      }
+    ],
     "abilities": [
-      { "t": "Swim: ignores water hazards.", "passive": true },
-      { "t": "tongue pulls you 1 square toward it.", "band": 0 },
-      { "t": "heals another monster in the room +3 HP.", "band": 2 }
-    ] }
+      {
+        "t": "Swim: ignores water hazards.",
+        "passive": true
+      },
+      {
+        "t": "tongue pulls you 1 square toward it.",
+        "band": 0
+      },
+      {
+        "t": "heals another monster in the room +3 HP.",
+        "band": 2
+      }
+    ]
+  }
 ]
