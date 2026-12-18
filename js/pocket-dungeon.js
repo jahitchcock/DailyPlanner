@@ -1189,7 +1189,7 @@
       P('On your first map page, the dungeon entrance is a door in a wall at the bottom centre of the grid. Your hero enters through it.'),
       P('Next, choose the monsters for this dungeon. For your first game, pick any <b>Tier 1</b> package from the Monster Manual at the back of this book. Copy it onto the Dungeon Log: the 1st monster in the rooms 1\u20139 row, the 2nd in 10\u201319, the 3rd in 20\u201329, and the boss in room 30. (The Dungeon Log pages in this booklet come already filled in.)'),
       P('<b>Short dungeon (optional).</b> For a quicker game, use 22 rooms instead of 30: monster bands 1\u20137, 8\u201314 and 15\u201321, with the boss in room 22.'),
-      P('<b>Quests (optional).</b> A quest replaces the monster package with a fixed one and adds points of interest on set rooms, plus a goal (and often a bonus) to play for. The two PDQ quests also bring their own tables and treasure; the ten Tavern Board quests (TB1\u2013TB10) use the standard tables and name the hero tier they suit. See each Quest page.'),
+      P('<b>Quests (optional).</b> A quest replaces the monster package with a fixed one and adds points of interest on set rooms, plus a goal (and often a bonus) to play for. The two PDQ quests also bring their own tables and treasure; the ten Tavern Board quests (TB1\u2013TB10) use the standard tables and name the hero tier they suit. Random quest makes a new one from a code: the same code always prints the same quest. See each Quest page.'),
       P('Then create your hero.'),
       credit
     ]]);
