@@ -24,6 +24,37 @@
 
   function clone(type) { return document.getElementById('tpl-' + type).content.cloneNode(true); }
 
+  // ---- "About this book" page: a link + QR code back to the project, on every print ----
+  var PROJECT_URL = 'https://jahitchcock.github.io/DailyPlanner/';
+  // QR code for PROJECT_URL (version 4, error correction M, mask 2): 33 rows of 33 modules,
+  // each row a hex number whose bits run left to right. Generated offline; re-generate if the URL changes.
+  var PROJECT_QR = ['1fc507a7f','104735941','175553c5d','17570495d','1750f9c5d','1058c6341','1fd55557f','001053e00','17c44a67c','19389b26d','01dbf84d6','0fa9af15e','1b6d53fb9','18292414b','1848718c6','0829e4aec','0e54e87b9','028956a6d','0c6b659f6','158552d7e','04f3c6bb8','161779f41','127a4616e','143557f5f','15424a5fd','00150b115','1fcb29756','105b0e31c','1753b1dfa','175a64395','175771564','104a20e9c','1fd9687a2'];
+  function qrSvg() {
+    var n = PROJECT_QR.length, q = 4, d = '';   // q = quiet-zone modules
+    PROJECT_QR.forEach(function (hex, r) {
+      var bits = parseInt(hex, 16).toString(2);
+      while (bits.length < n) bits = '0' + bits;
+      for (var c = 0; c < n; c++) {
+        if (bits[c] !== '1') continue;
+        var run = 1;
+        while (c + run < n && bits[c + run] === '1') run++;
+        d += 'M' + (c + q) + ' ' + (r + q) + 'h' + run + 'v1h-' + run + 'z';
+        c += run - 1;
+      }
+    });
+    var w = n + 2 * q;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + w + '" shape-rendering="crispEdges" role="img" aria-label="QR code: ' + PROJECT_URL + '">' +
+      '<rect width="' + w + '" height="' + w + '" fill="#fff"/><path fill="#000" d="' + d + '"/></svg>';
+  }
+  function aboutPage() {
+    var page = clone('about').querySelector('.page');
+    page.querySelector('.about-qr').innerHTML = qrSvg();
+    var a = page.querySelector('.about-url');
+    a.href = PROJECT_URL;
+    a.textContent = PROJECT_URL.replace(/^https:\/\//, '').replace(/\/$/, '');
+    return page;
+  }
+
   // ---- page builders: return page element(s), no DOM insertion ----
 
   function buildDailyPage(d) {
@@ -834,6 +865,7 @@
           for (var i = 0; i < n; i++) { bseq.push(buildInsert(key)); }
         });
       }
+      bseq.push(aboutPage());
       var realB = bseq.filter(function (p) { return !p.classList.contains('blank-page'); }).length;
       var sigEl = document.getElementById('sheets-per-sig');
       var stacked = tile === 'booklet4';
@@ -871,6 +903,7 @@
             for (var i = 0; i < n; i++) { flatPages.push(buildInsert(key)); }
           });
         }
+        flatPages.push(aboutPage());
         var real4 = flatPages.filter(function (p) { return !isFiller(p); }).length;
         while (flatPages.length % 8 !== 0) flatPages.push(fillerPage());
         layoutFourUpDuplex(mount, flatPages);
@@ -886,8 +919,9 @@
           var n = inserts[key] || 0;
           for (var i = 0; i < n; i++) { seq.push(buildInsert(key)); }
         });
-        while (seq.length % 2 !== 0) seq.push(blankPage());
       }
+      seq.push(aboutPage());
+      while (seq.length % 2 !== 0) seq.push(blankPage());
       var real = seq.filter(function (p) { return !p.classList.contains('blank-page'); }).length;
       if (tile === '2up') {
         layoutCutStack(mount, seq);
@@ -914,6 +948,7 @@
     });
 
     renderInserts(inserts, mount, consumed);
+    mount.appendChild(aboutPage());
     if (hasInserts) {
       INSERT_KEYS.forEach(function (k) {
         var n = inserts[k] || 0;
@@ -945,6 +980,9 @@
   // `makeFiller` (optional) builds one padding page; it is called while the pages are still
   // mounted, so it may measure. Pages are rounded up to what the sheet layout needs.
   function layoutPages(mount, pages, tile, duplex, makeFiller) {
+    var about = aboutPage();
+    mount.appendChild(about);
+    pages.push(about);
     if (makeFiller) {
       var per = tile === 'booklet' || tile === 'booklet4' ? 4 : duplex && tile === '4up' ? 8 :
         duplex && tile === '2up' ? 4 : tile === '4up' ? 4 : tile || duplex ? 2 : 1;

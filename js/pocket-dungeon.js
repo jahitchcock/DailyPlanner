@@ -223,7 +223,7 @@
   ];
   // Expansions (js/pocket-dungeon-expansions.js): quests join PACKAGES as tier 0.
   var EXP = global.PocketDungeonExpansions || { QUESTS: [], TOME: null };
-  EXP.QUESTS.forEach(function (q) { PACKAGES.push({ tier: 0, name: q.code + ' ' + q.name, m: q.m, quest: q }); });
+  EXP.QUESTS.forEach(function (q) { PACKAGES.push({ tier: 0, name: q.code + ' ' + q.name + (q.tier ? ' (Tier ' + q.tier + ' hero)' : ''), m: q.m, quest: q }); });
 
   // Dungeon length: standard 30 rooms, or the PocketMod's short 22-room dungeon.
   // Quests always use 30 rooms (their points of interest are keyed to room numbers).
@@ -871,17 +871,24 @@
     return b;
   }
   function questBlocks(q) {
-    var b = [{ html: '<div class="pd-tag">' + esc(q.code) + ' \u00b7 a premade quest for Pocket Dungeon by Jonathan Gilmour</div>' },
+    var b = [{ html: '<div class="pd-tag">' + esc(q.code) + (q.native
+        ? ' \u00b7 a Tavern Board quest for a Tier ' + q.tier + ' hero'
+        : ' \u00b7 a premade quest for Pocket Dungeon by Jonathan Gilmour') + '</div>' },
       { html: '<p class="pd-p pd-intro">' + esc(q.intro) + '</p>' }, H('Before you start')];
     q.setup.forEach(function (s) { b.push(L(esc(s))); });
     b.push(H('Points of interest', 'triggered when you enter that room number'));
     q.pois.forEach(function (x) { b.push(ROW('Rm ' + x[0], '<b>' + esc(x[1]) + '</b> \u2014 ' + esc(x[2]))); });
-    b.push(H('Quest DUN-GEN', 'use these instead of the matching standard tables'));
+    if (q.dungen.length) b.push(H('Quest DUN-GEN', 'use these instead of the matching standard tables'));
     q.dungen.forEach(function (t) {
       b.push({ html: '<div class="pd-row"><span><b>' + esc(t[0]) + '</b> <small>' + t[1] + '</small></span><span class="pd-qt">' +
         t[2].map(function (r) { return esc(r[0]) + ' = ' + esc(r[1]); }).join(' \u00b7 ') + '</span></div>' });
     });
     q.treasure.forEach(function (t) { b = b.concat(rowsBlocks(t)); });
+    if (q.native) {
+      b.push(L('Use the standard DUN-GEN tables and treasure (or the Tome of Equipment, if you play with it). Monsters are on the Dungeon Log.'));
+      b.push({ html: '<div class="pd-credit">An original quest written for this planner in the style of the PDQ series, using Pocket Dungeon 2.0 stats. Points of interest trigger when you enter that room number.</div>' });
+      return b;
+    }
     b.push({ html: '<div class="pd-credit">Written for Pocket Dungeon 1.0; stats are as published (A = Def, H = Att; Dexterity = Agility, Wisdom = Willpower, Speed = Movement). Points of interest come from the quest\u2019s premade map, placed here by room number so the quest can be played in a generated dungeon.</div>' });
     return b;
   }
@@ -1003,7 +1010,7 @@
   }
   function rollTreasure(pkg) {
     var q = pkg && pkg.quest, T = EXP.TOME;
-    if (!q && state.tome && T) {
+    if ((!q || q.native) && state.tome && T) {
       var idx = rollOn(['', 'd8', T.index]);
       var secNo = { '1-3': 0, '4-5': 1, '6': 2, '7': 3, '8': 4 }[idx.row[0]], sec = T.sections[secNo];
       var subs = sec[3], sub;
@@ -1015,8 +1022,8 @@
       return 'Tome d8 ' + idx.n + ' \u2192 ' + sec[0] + ' / ' + sub[0].replace(/^[\d-]+ \u00b7 /, '') + ' (' + sub[1] + ' ' + it.n + '): <b>' + esc(it.row[1]) + '</b> <small>' + esc(it.row[2]) + '</small>';
     }
     var type = rollOn(tablesFor(pkg)['Treasure Type']);
-    var tables = q ? q.treasure : TREASURE, code;
-    if (q) {
+    var custom = q && !q.native, tables = custom ? q.treasure : TREASURE, code;
+    if (custom) {
       code = /^Weapon/.test(type.text) ? 'W' : /^Armor/.test(type.text) ? 'A' : /^Magic/.test(type.text) ? 'MI' : (d6() <= 3 ? 'S' : 'P');
     } else code = (/\((\w+)\)/.exec(type.text) || [])[1];
     var tbl = tables.filter(function (t) { return t[0].indexOf('(' + code + ')') !== -1; })[0];
@@ -1117,7 +1124,7 @@
       P('On your first map page, the dungeon entrance is a door in a wall at the bottom centre of the grid. Your hero enters through it.'),
       P('Next, choose the monsters for this dungeon. For your first game, pick any <b>Tier 1</b> package from the Monster Manual at the back of this book. Copy it onto the Dungeon Log: the 1st monster in the rooms 1\u20139 row, the 2nd in 10\u201319, the 3rd in 20\u201329, and the boss in room 30. (The Dungeon Log pages in this booklet come already filled in.)'),
       P('<b>Short dungeon (optional).</b> For a quicker game, use 22 rooms instead of 30: monster bands 1\u20137, 8\u201314 and 15\u201321, with the boss in room 22.'),
-      P('<b>Quests (optional).</b> The PDQ quests replace the monster package with a fixed one, add points of interest on set rooms, and have their own tables and treasure. See each Quest page.'),
+      P('<b>Quests (optional).</b> A quest replaces the monster package with a fixed one and adds points of interest on set rooms, plus a goal (and often a bonus) to play for. The two PDQ quests also bring their own tables and treasure; the ten Tavern Board quests (TB1\u2013TB10) use the standard tables and name the hero tier they suit. See each Quest page.'),
       P('Then create your hero.'),
       credit
     ]]);

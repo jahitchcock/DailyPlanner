@@ -2,6 +2,9 @@
    - QUESTS: the "PDQ" premade quest series (Stonehands Dungeon, Cult of Mozozar) by
      Jonathan Gilmour, adapted to play in a generated dungeon: each point of interest
      is triggered on a fixed room number instead of a premade map.
+   - Tavern Board quests (TB1-TB10): original quests written for this planner in the same
+     format, with standard D&D-style themes. They are native PD 2.0 (`native: true`): stats
+     follow the PD 2.0 tier lines and loot uses the standard treasure tables (`treasure: []`).
    - TOME: the Pocket Tome of Equipment loot expansion by Jonathan Gilmour.
    Both were written for Pocket Dungeon 1.0: monster stats are as published, with
    A (armor) shown as Def and H (hit range) shown as Att; Dexterity = Agility,
@@ -141,6 +144,252 @@
           ['', 'Shocking Grasp', 'R1 D5 H4 \u00b7 1 AP'], ['', 'Knock', 'R1 \u00b7 1 AP \u00b7 unlock a door or chest'],
           ['', 'Blink', '3 AP \u00b7 teleport to the last empty room you visited']]]
       ]
+    },
+    // ---- Tavern Board quests (TB1-TB10): written for this planner, native PD 2.0 ----
+    // Stats follow the PD 2.0 tier stat lines, so they use the standard treasure tables.
+    {
+      id: 'tb1', code: 'TB1', name: 'The Goblin Warrens', native: true, tier: 1,
+      intro: 'Goblins raided the hamlet of Millbrook at moonrise and dragged three villagers back to their warrens in the hill. The miller offers everything in his strongbox to whoever brings his family home.',
+      setup: [
+        'For a Tier 1 hero. Goal: kill Grishnak. Bonus: bring the three villagers out alive.',
+        'A freed villager follows you: after you move, place them in any empty square next to you. They have 4 HP, no armor and no attacks.',
+        'While a villager is with you, any monster attack roll of 1 hits the nearest villager instead of you.',
+        'At the end, each surviving villager is worth 10 gold from the miller\u2019s strongbox.'
+      ],
+      dungen: [],
+      m: [
+        ['Goblin Sneaks', 9, 3, 1, 2, '1-2', 2, '+1 to any # Monsters result of 1 or more.'],
+        ['Goblin Archers', 10, 4, 3, 1, '1-2', 3],
+        ['Worg Riders', 11, 6, 1, 3, '1-2', 4],
+        ['Grishnak the Goblin Chief', 12, 12, 1, 1, '1-2', 5, 'Att roll 3-4: blows his war horn; a Goblin Sneak arrives adjacent to him.']
+      ],
+      pois: [
+        ['9', 'A \u00b7 Slave Pen', 'The first villager is tied up here. Free them after combat.'],
+        ['17', 'Worg Kennels', '+2 monsters in this room (Worg Riders without riders: same stats).'],
+        ['19', 'A \u00b7 Slave Pen', 'The second villager. One door out of this room is locked.'],
+        ['26', 'A \u00b7 The Cookpot', 'The third villager is in the pot. Kill every monster within 3 rounds or the villager is lost.'],
+        ['30', 'Throne of Bones', 'Grishnak and 2 Goblin Archers. Treasure found here gets +1 Bonus Rating.']
+      ],
+      treasure: []
+    },
+    {
+      id: 'tb2', code: 'TB2', name: 'Crypt of the Forgotten King', native: true, tier: 1,
+      intro: 'Beneath the ruined chapel lies King Aldric, buried with his crown and a curse. Since the new moon his dead have been walking out of the crypt. The abbess asks you to rekindle the old wards and lay him to rest.',
+      setup: [
+        'For a Tier 1 hero. Goal: destroy the Forgotten King.',
+        'Three warding shrines stand in the crypt. Lighting a shrine takes your whole turn in its room with no monsters left.',
+        'The King has +2 Def for each shrine left unlit when you reach room 30.',
+        'Bonus: light all three and the abbess gives you a Potion of Healing and a scroll (roll on S).'
+      ],
+      dungen: [],
+      m: [
+        ['Skeletons', 9, 3, 1, 2, '1-2', 2],
+        ['Crypt Zombies', 10, 4, 1, 1, '1-2', 3, 'Att roll 3: grabs you; you cannot move next round.'],
+        ['Barrow Wights', 11, 6, 1, 1, '1-2', 4, 'Hit: Grave Chill \u2014 you cannot heal HP until combat ends.'],
+        ['The Forgotten King', 13, 12, 1, 1, '1-2', 5, 'Att roll 3-4: raises a Skeleton adjacent to him.']
+      ],
+      pois: [
+        ['7', 'A \u00b7 Shrine of Dawn', 'A warding shrine. Light it after combat.'],
+        ['16', 'A \u00b7 Shrine of Noon', 'A warding shrine. Light it after combat.'],
+        ['21', 'Ossuary', 'Bones rise as you enter: +2 Skeletons in this room.'],
+        ['24', 'A \u00b7 Shrine of Dusk', 'A warding shrine. Light it after combat.'],
+        ['30', 'The Royal Tomb', 'The Forgotten King. Treasure found here gets +1 Bonus Rating.']
+      ],
+      treasure: []
+    },
+    {
+      id: 'tb3', code: 'TB3', name: 'The Sunken Temple', native: true, tier: 1,
+      intro: 'The marsh has swallowed the old temple of the frog god, and its lizardfolk keepers have started taking fishermen from the reeds. A sage will pay well for the temple\u2019s jade idol, and the fishing village will pay better to see the raids stop.',
+      setup: [
+        'For a Tier 1 hero. Goal: kill the Swamp Hag and take the Jade Idol.',
+        'From room 20 onward the temple is flooded knee-deep: Movement \u22121 (minimum 1) for you and for every monster without the Swim note.',
+        'Bonus: carry the Jade Idol out (it fills one inventory slot) for 30 gold from the sage.'
+      ],
+      dungen: [],
+      m: [
+        ['Giant Frogs', 9, 3, 1, 2, '1-2', 2, 'Swim. Att roll 3: tongue pulls you 1 square toward it.'],
+        ['Lizardfolk', 10, 4, 1, 1, '1-2', 3, 'Swim.'],
+        ['Lizardfolk Shamans', 11, 6, 3, 1, '1-2', 4, 'Swim. Att roll 3: heals another monster in the room +3 HP.'],
+        ['The Swamp Hag', 13, 12, 3, 1, '1-2', 5, 'Swim. Att roll 3-4: curse \u2014 \u22121 to your next attack roll\u2019s damage.']
+      ],
+      pois: [
+        ['10', 'Collapsed Bridge', 'Cross by testing Agility (roll d6 \u2264 AGI) or take 2 damage (ignores armor).'],
+        ['15', 'A \u00b7 Air Pocket', 'A dry ledge above the water: once, rest here to recover 4 HP and all AP.'],
+        ['23', 'Leech Pool', 'You lose 1 HP at the start of each round while you stand in this room.'],
+        ['30', 'Altar of the Frog God', 'The Swamp Hag and the Jade Idol. Treasure found here gets +1 Bonus Rating.']
+      ],
+      treasure: []
+    },
+    {
+      id: 'tb4', code: 'TB4', name: 'The Bandit King\u2019s Hideout', native: true, tier: 1,
+      intro: 'The tax wagon never reached the city. The magistrate has traced the bandits to a cave fort in the Greywood and wants the strongbox back before word spreads. Quietly, if possible.',
+      setup: [
+        'For a Tier 1 hero. Goal: defeat the Bandit King and recover the strongbox.',
+        'Stealth: until the alarm is raised, roll # Monsters as normal but subtract 1 (minimum 0).',
+        'The alarm is raised when you enter room 15, or earlier if you fail a trap. After the alarm, add 1 to every # Monsters result of 1 or more.',
+        'Bonus: reach room 30 before the alarm is raised and the King fights alone, without his guard.'
+      ],
+      dungen: [],
+      m: [
+        ['Cutpurses', 9, 3, 1, 2, '1-2', 2],
+        ['Bandit Archers', 10, 4, 3, 1, '1-2', 3],
+        ['Bandit Bruisers', 11, 6, 1, 1, '1-2', 4],
+        ['Red Hallard, Bandit King', 13, 12, 1, 2, '1-2', 5, 'Att roll 3-4: throws a knife (R3 D4) and steps back 1 square.']
+      ],
+      pois: [
+        ['6', 'Sentry Post', '+1 Cutpurse, asleep at its post. Kill it in your first round or the alarm is raised.'],
+        ['15', 'A \u00b7 The Alarm Bell', 'The alarm is raised. +1 monster in this room.'],
+        ['22', 'Stolen Goods', 'After combat, roll twice on the Loot Check, keeping the better result.'],
+        ['30', 'The Strongbox Vault', 'Red Hallard and 2 Bandit Bruisers (alone if the alarm never sounded). Treasure found here gets +1 Bonus Rating.']
+      ],
+      treasure: []
+    },
+    {
+      id: 'tb5', code: 'TB5', name: 'The Haunted Mine', native: true, tier: 2,
+      intro: 'Something woke in the deep seam of the Coppergate mine and the dead miners have been walking up the shafts ever since. The guild wants the seam sealed for good, and has handed you a keg of blasting powder to do it.',
+      setup: [
+        'For a Tier 2 hero. Goal: destroy the Pit Fiend\u2019s Shade, then blow the seam and get out.',
+        'You carry the powder keg. It fills one inventory slot and you cannot use a 2-handed weapon while carrying it.',
+        'If a fire attack hits you while you carry the keg, roll d6: on 1 it explodes for 8 damage and the quest fails.',
+        'After the boss dies, light the fuse: you must move back through 3 explored rooms. Each round, roll d6: on 1, falling rock deals 3 damage (ignores armor).'
+      ],
+      dungen: [],
+      m: [
+        ['Kobold Tunnelers', 11, 6, 1, 2, '1-2', 4, '+2 to any # Monsters result of 1 or more.'],
+        ['Dead Miners', 12, 8, 1, 1, '1-2', 5, 'Att roll 3: pickaxe sunder \u2014 your armor counts as 1 lower until you rest.'],
+        ['Mine Specters', 13, 8, 1, 2, '1-2', 6, 'Pass through walls: ignore doors when moving.'],
+        ['The Pit Fiend\u2019s Shade', 16, 18, 1, 2, '1-3', 6, 'Att roll 4-5: hurls a gout of hellfire (R4 D8). Fire attack.']
+      ],
+      pois: [
+        ['8', 'Foreman\u2019s Office', 'A ledger and a key: the next locked door you meet opens freely.'],
+        ['14', 'A \u00b7 Old Powder Store', 'Spare powder: you may throw 2 charges (R3, D6 to one square and D3 to adjacent squares).'],
+        ['20', 'Cave-in', 'Test Strength (roll d6 \u2264 STR) to clear the rubble, or take 4 damage and try again next round.'],
+        ['30', 'The Deep Seam', 'The Shade. After it falls, set the keg and run. Treasure found here gets +2 Bonus Rating.']
+      ],
+      treasure: []
+    },
+    {
+      id: 'tb6', code: 'TB6', name: 'Spire of the Mad Wizard', native: true, tier: 2,
+      intro: 'Thessaly the Bright went quiet thirty years ago. Last week her tower began to hum, and lightning has been striking the same field every night. The college of mages wants to know what she is building, and wants it stopped.',
+      setup: [
+        'For a Tier 2 hero. Goal: defeat Thessaly the Unbound.',
+        'The door to room 30 is sealed by three runes. Collect all three rune keys before you can open it.',
+        'Arcane locks: a locked door can be opened with Knock or a Pocket Thief, or by testing Willpower (roll d6 \u2264 WIL). A failed test deals 2 damage (ignores armor); you may try again.'
+      ],
+      dungen: [],
+      m: [
+        ['Animated Armor', 11, 6, 1, 2, '1-2', 4],
+        ['Clockwork Guards', 12, 8, 1, 1, '1-2', 5, 'Att roll 3: repairs itself +3 HP.'],
+        ['Bound Elementals', 13, 8, 2, 1, '1-2', 6, 'Att roll 3: lightning arc (R3 D4) at the hero.'],
+        ['Thessaly the Unbound', 16, 18, 4, 1, '1-3', 6, 'Att roll 4: chain lightning (R4 D8). Att roll 5: teleports to any empty square in the room.']
+      ],
+      pois: [
+        ['10', 'A \u00b7 Rune of Fire', 'A rune key, held by an extra Bound Elemental.'],
+        ['18', 'A \u00b7 Rune of Frost', 'A rune key in a trapped chest (roll the trap).'],
+        ['24', 'Library of Whispers', 'Roll d6: 1-2 a curse (\u22121 WIL until the end of the quest), 3-5 a random scroll, 6 learn one spell from the Spells page.'],
+        ['26', 'A \u00b7 Rune of Storm', 'A rune key. +1 Clockwork Guard in this room.'],
+        ['30', 'The Orrery', 'Thessaly, unless any rune key is missing. Treasure found here gets +2 Bonus Rating.']
+      ],
+      treasure: []
+    },
+    {
+      id: 'tb7', code: 'TB7', name: 'The Wyrmling\u2019s Hoard', native: true, tier: 2,
+      intro: 'A young green dragon has settled in the old dwarf hold above Fernmere, and the kobold tribes have flocked to worship it. The baron wants it gone before it grows any larger.',
+      setup: [
+        'For a Tier 2 hero. Goal: slay Viridax the green wyrmling.',
+        'Poison mist fills rooms 20-29: at the start of each round there, roll d6. On 1 you lose 1 HP (ignores armor).',
+        'Bonus: take the dragon egg in room 25 back to the baron for 40 gold. It fills one inventory slot.'
+      ],
+      dungen: [],
+      m: [
+        ['Kobold Zealots', 11, 6, 1, 2, '1-2', 4, '+2 to any # Monsters result of 1 or more.'],
+        ['Kobold Trapmasters', 12, 8, 3, 1, '1-2', 5, 'Locked doors in rooms with Trapmasters are trapped instead.'],
+        ['Drakes', 13, 8, 1, 2, '1-2', 6, 'Att roll 3: poison bite, 1 HP (ignores armor).'],
+        ['Viridax the Green', 16, 18, 2, 2, '1-3 \u00d72', '5 \u00d72', 'Bite and claw. Att roll 4-5 on either: poison breath, D6 to you and every square next to you (ignores armor).']
+      ],
+      pois: [
+        ['12', 'Dwarven Forge', 'After combat, spend 10 gold to give one weapon or armor +1 Bonus Rating (above your current BR).'],
+        ['19', 'Shrine of Scales', 'The kobolds\u2019 altar: smash it (one action) and every Kobold in the dungeon has \u22121 Def.'],
+        ['25', 'A \u00b7 The Clutch', 'The dragon egg, guarded by 2 Drakes.'],
+        ['30', 'The Hoard', 'Viridax. Treasure found here gets +2 Bonus Rating; roll one extra treasure.']
+      ],
+      treasure: []
+    },
+    {
+      id: 'tb8', code: 'TB8', name: 'Siege of Thornwall Keep', native: true, tier: 2,
+      intro: 'An orc warband has Thornwall Keep surrounded and the walls will not hold another week. You are sent through the sally tunnels to break the siege from inside their camp, one war engine at a time.',
+      setup: [
+        'For a Tier 2 hero. Goal: kill the Warlord.',
+        'Four war engines stand in the camp. Destroying one takes your whole turn in its room once its crew is dead.',
+        'Each engine destroyed costs the Warlord 3 Max HP. Each engine still standing when you reach room 30 fires once at you as the fight begins (D4, ignores armor).',
+        'Bonus: destroy all four and the keep\u2019s garrison rides out: the Warlord starts the fight at half HP.'
+      ],
+      dungen: [],
+      m: [
+        ['Orc Raiders', 11, 6, 1, 2, '1-2', 4, '+2 to any # Monsters result of 1 or more.'],
+        ['Orc Archers', 12, 8, 4, 1, '1-2', 5],
+        ['Ogre Siege-crew', 13, 8, 1, 1, '1-2', 6, 'Att roll 3: shoves you 2 squares away.'],
+        ['Ghorza the Warlord', 16, 18, 1, 2, '1-3', 6, 'Att roll 4-5: war cry \u2014 an Orc Raider arrives at the nearest door.']
+      ],
+      pois: [
+        ['8', 'A \u00b7 Catapult', 'A war engine with its crew.'],
+        ['14', 'A \u00b7 Battering Ram', 'A war engine with its crew.'],
+        ['17', 'Prisoner Cages', 'Free the captive soldiers: the next room\u2019s # Monsters is 0.'],
+        ['21', 'A \u00b7 Siege Tower', 'A war engine with its crew.'],
+        ['27', 'A \u00b7 Ballista', 'A war engine with its crew.'],
+        ['30', 'The Warlord\u2019s Tent', 'Ghorza. Treasure found here gets +2 Bonus Rating.']
+      ],
+      treasure: []
+    },
+    {
+      id: 'tb9', code: 'TB9', name: 'The Underdark Gate', native: true, tier: 3,
+      intro: 'Far below the dwarf roads a gate has opened onto the Underdark, and drow raiders and worse are pouring up through it. The Deepking\u2019s last order before the halls fell silent: seal it, whatever it costs.',
+      setup: [
+        'For a Tier 3 hero. Goal: destroy the Elder Brain and seal the gate.',
+        'Three anchor stones hold the gate open. Breaking one takes your whole turn in its room once no monsters remain.',
+        'The Elder Brain heals 4 HP at the start of each round for every anchor stone still standing.',
+        'Psychic static: whenever you spend AP in rooms 25-30, roll d6. On 1, the AP is spent with no effect.'
+      ],
+      dungen: [],
+      m: [
+        ['Drow Blademasters', 17, 10, 1, 2, '1-3', 6, 'Att roll 4: second strike (D4).'],
+        ['Hook Horrors', 17, 12, 1, 1, '1-3', 6, 'Att roll 4: hooks you; you cannot move next round.'],
+        ['Mind Flayers', 17, 14, 1, 1, '1-3', 6, 'Att roll 4: mind blast (R3 D3) ignoring armor.'],
+        ['The Elder Brain', 19, 22, 6, 0, '1-3', 8, 'Never moves. Att 4: psychic lance (R6 D6, ignores armor). Att 5: dominates you \u2014 you lose your next action. Att 6: summons a Mind Flayer adjacent.']
+      ],
+      pois: [
+        ['11', 'A \u00b7 Anchor Stone', 'One of the three stones holding the gate.'],
+        ['16', 'Dwarven Waystation', 'Once, rest here: recover all HP and AP.'],
+        ['20', 'A \u00b7 Anchor Stone', 'Guarded by an extra Hook Horror.'],
+        ['27', 'A \u00b7 Anchor Stone', 'One of the three stones holding the gate.'],
+        ['30', 'The Gate', 'The Elder Brain. Treasure found here gets +3 Bonus Rating.']
+      ],
+      treasure: []
+    },
+    {
+      id: 'tb10', code: 'TB10', name: 'Lair of the Lich Queen', native: true, tier: 3,
+      intro: 'Queen Morwen did not die when her kingdom did. Her soul is bound in a phylactery that her servants broke into three shards and hid in her necropolis. While any shard survives she cannot be destroyed for good. This is the last walk, hero.',
+      setup: [
+        'For a Tier 3 hero. Goal: destroy all three phylactery shards and the Lich Queen.',
+        'Destroying a shard takes your whole turn in its room once no monsters remain.',
+        'Each shard still intact when you reach room 30 gives Morwen +5 Max HP and +1 Def.',
+        'If Morwen falls while any shard survives, she reforms in room 30 the next time you enter it, at full HP. Only with every shard destroyed is she gone.'
+      ],
+      dungen: [],
+      m: [
+        ['Death Knights', 17, 10, 1, 1, '1-3', 6, 'Att roll 4: unholy smite (+3 damage).'],
+        ['Banshees', 17, 12, 2, 2, '1-3', 6, 'Pass through walls. Att roll 4: wail \u2014 lose 2 AP.'],
+        ['Bone Golems', 17, 14, 1, 1, '1-3', 6, 'Immune to Fear and Grip of Terror.'],
+        ['Morwen the Lich Queen', 19, 24, 6, 1, '1-3', 8, 'Att 4: finger of death (R6 D10). Att 5: raises a Death Knight adjacent. Att 6: drains 4 HP (ignores armor) and heals that much.']
+      ],
+      pois: [
+        ['9', 'A \u00b7 First Shard', 'Held in a trapped reliquary (roll the trap before you can break it).'],
+        ['15', 'Hall of the Fallen', 'Ghosts of the queen\u2019s victims: test Willpower (roll d6 \u2264 WIL). Pass: +1 Fudge Point. Fail: lose 3 HP (ignores armor).'],
+        ['19', 'A \u00b7 Second Shard', 'Guarded by 2 Bone Golems.'],
+        ['26', 'A \u00b7 Third Shard', '+2 Banshees in this room. One carries the shard: it breaks when the last Banshee here dies.'],
+        ['30', 'The Throne of Ages', 'Morwen. Treasure found here gets +3 Bonus Rating.']
+      ],
+      treasure: []
     }
   ];
 
