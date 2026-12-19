@@ -848,29 +848,17 @@
     return imposeBookletChunks(mount, chunks, stacked);
   }
 
-  // Pocket Dungeon: pack whole units into booklets, at most `sheetsPerSig` sheets each
-  // (0 = no cap). An oversized unit becomes its own booklet rather than being split, so
-  // a dungeon or rulebook chapter never straddles a staple. Plan = [{label, units:[
-  // {label, pages:[]}]}]; filler pads each booklet to a whole sheet.
-  function groupedBookletChunks(plan, sheetsPerSig, makeFiller) {
-    var cap = sheetsPerSig > 0 ? sheetsPerSig * 4 : 0;
+  // Pocket Dungeon: one booklet per logical section, regardless of page count. The
+  // sheets-per-booklet setting is ignored here so sections never get split into several
+  // small stapled booklets. Plan = [{label, units:[{label, pages:[]}]}].
+  function groupedBookletChunks(plan, makeFiller) {
     var chunks = [];
     plan.forEach(function (g) {
-      var parts = [], cur = { pages: [], label: g.label };
-      g.units.forEach(function (u) {
-        if (cur.pages.length && cap && cur.pages.length + u.pages.length > cap) {
-          parts.push(cur);
-          cur = { pages: [], label: g.label };
-        }
-        u.pages.forEach(function (p) { cur.pages.push(p); });
-      });
-      if (cur.pages.length) parts.push(cur);
-      parts.forEach(function (part, i) {
-        chunks.push({ pages: part.pages, label: parts.length > 1 ? part.label + ' ' + (i + 1) + ' of ' + parts.length : part.label });
-      });
-    });
-    chunks.forEach(function (c) {
-      while (c.pages.length % 4 !== 0) c.pages.push(makeFiller ? makeFiller() : blankPage());
+      var p = [];
+      g.units.forEach(function (u) { u.pages.forEach(function (x) { p.push(x); }); });
+      if (!p.length) return;
+      while (p.length % 4 !== 0) p.push(makeFiller ? makeFiller() : blankPage());
+      chunks.push({ pages: p, label: g.label });
     });
     return chunks;
   }
@@ -1020,14 +1008,19 @@
   function layoutPages(mount, pages, tile, duplex, makeFiller, plan) {
     var about = aboutPage();
     mount.appendChild(about);
-    pages.push(about);
     var booklet = tile === 'booklet' || tile === 'booklet4';
     var grouped = booklet && plan && plan.length;
-    if (grouped) {
-      // The colophon belongs at the end of the last booklet, not in one of its own.
-      var lastGroup = plan[plan.length - 1];
-      lastGroup.units[lastGroup.units.length - 1].pages.push(about);
-      lastGroup.to = pages.length;
+    var intro = plan && plan.filter(function (g) { return g.key === 'intro'; })[0];
+    if (intro) {
+      // "About this Book" belongs with the introduction, in every tile mode.
+      intro.units.push({ label: 'About this Book', pages: [about] });
+      pages.splice(intro.to, 0, about);
+      plan.forEach(function (g) {
+        if (g === intro) g.to++;
+        else if (g.from >= intro.to) { g.from++; g.to++; }
+      });
+    } else {
+      pages.push(about);
     }
     if (makeFiller && !booklet) {
       var per = duplex && tile === '4up' ? 8 :
@@ -1044,7 +1037,7 @@
       var cap = sigEl ? Math.max(0, parseInt(sigEl.value, 10) || 0) : 0;
       // Padding pages are built while mounted so they can measure; detach them before
       // imposing, otherwise they would print loose as well as inside a booklet.
-      var chunks = grouped ? groupedBookletChunks(plan, cap, makeFiller) : null;
+      var chunks = grouped ? groupedBookletChunks(plan, makeFiller) : null;
       mount.innerHTML = '';
       var info = grouped
         ? imposeBookletChunks(mount, chunks, tile === 'booklet4')

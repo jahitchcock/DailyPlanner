@@ -113,8 +113,8 @@ vm.runInThisContext(fs.readFileSync(path.join(root, 'js', 'pocket-dungeon.js'), 
 // --- 1. page order + section plan ---------------------------------------------
 const st = PocketDungeon._state();
 st.pages = { hero: true, gear: true, log: true, dungen: true, prof: true, spells: true, treasure: true, rules: true, book: true, tracker: true };
-st.dice = 1; st.notes = 1; st.dots = 0; st.grid = 0; st.draw = 0;
-st.logs = 'all'; st.tome = true;
+st.dice = 2; st.notes = 1; st.dots = 0; st.grid = 0; st.draw = 0;
+st.logs = 'all'; st.tome = true; st.prof = 'wizard';
 
 const mount = new FakeNode('div');
 let captured = null;
@@ -125,35 +125,51 @@ PocketDungeon.generate(mount, function (pages, makeFiller, plan) {
 
 assert.ok(captured && captured.plan, 'layout received a section plan');
 const { pages, plan } = captured;
-assert.deepStrictEqual(plan.map(g => g.key), ['start', 'adventure', 'reference', 'extras']);
-assert.deepStrictEqual(plan[0].units.map(u => u.label), ['How to Play', 'Hero', 'Trappings', 'HP/AP Tracker']);
-assert.strictEqual(plan[1].units[0].label, 'Adventure Path');
-assert.ok(plan[1].units.length > 2, 'one unit per dungeon, plus the path');
-assert.ok(plan[2].units.some(u => u.label === 'DUN-GEN Tables'));
-assert.ok(plan[2].units.some(u => /^Rulebook/.test(u.label)));
-assert.ok(!plan[3].units.some(u => /Rulebook/.test(u.label)), 'rulebook stays out of extras');
+assert.deepStrictEqual(plan.map(g => g.key), ['intro', 'rulebook', 'rulebook2', 'kit']);
+assert.deepStrictEqual(plan.map(g => g.label), ['Introduction', 'Rulebook', 'Rulebook - cont', 'Character & Quest Stuff']);
+assert.deepStrictEqual(plan[0].units.map(u => u.label), ['How to Play']); // About is added by layoutPages
+assert.deepStrictEqual(plan[1].units.map(u => u.label), [
+  'Rulebook \u00b7 Getting Started', 'Rulebook \u00b7 Creating a Hero', 'Blank Character Page',
+  'Rulebook \u00b7 Professions', 'Professions', 'Rulebook \u00b7 Spells', 'Spells',
+  'Rulebook \u00b7 Playing a Turn', 'Rulebook \u00b7 Combat', 'Rulebook \u00b7 Finishing the Turn',
+  'Rulebook \u00b7 Growing Stronger', 'Rulebook \u00b7 A Hero\u2019s Career'
+]);
+assert.deepStrictEqual(plan[2].units.map(u => u.label), [
+  'Dice Table with instructions', 'Tables', 'Rulebook \u00b7 Tables',
+  'Rulebook \u00b7 Monster Manual', 'Treasure', 'Tome of Equipment'
+]);
+const kitLabels = plan[3].units.map(u => u.label);
+assert.strictEqual(kitLabels[0], 'Adventure Path');
+if (kitLabels.includes('Quest')) assert.ok(kitLabels.indexOf('Quest') < kitLabels.indexOf('Dungeon Log'));
+assert.ok(['Dungeon Log', 'Hero', 'Trappings', 'Trackers', 'Dice Table', 'Dungeon Map(s)', 'Notes']
+  .every(l => kitLabels.includes(l)), 'character and quest pages are all in booklet 4');
 
 function cls(p, c) { return p.classList.contains(c); }
-assert.ok(cls(pages[0], 'pd-rules'), 'rules print first');
-assert.ok(cls(pages[1], 'pd-hero'));
-assert.ok(cls(pages[2], 'pd-gear'));
-assert.ok(cls(pages[3], 'pd-tracker'));
+assert.ok(cls(pages[0], 'pd-rules'), 'How to Play prints first');
+const blankIdx = pages.findIndex(p => p.querySelector('.js-title').textContent === 'Blank Character Page');
+assert.ok(blankIdx > 0 && cls(pages[blankIdx], 'pd-hero'), 'blank character sheet is in the rulebook');
 const firstDice = pages.findIndex(p => cls(p, 'pd-dice-page'));
 const firstQuest = pages.findIndex(p => cls(p, 'pd-quest'));
 const firstBook = pages.findIndex(p => cls(p, 'pd-book'));
-assert.ok(firstQuest < firstDice, 'dice tables sit with the reference, behind the adventures');
-assert.ok(firstBook > firstQuest, 'rulebook is behind the adventures');
+assert.ok(firstBook < firstDice, 'rulebook chapters precede the dice table');
+if (firstQuest >= 0) assert.ok(firstDice < firstQuest, 'quests come after the rulebook continuation');
 assert.ok(cls(pages[pages.length - 1], 'pd-extra-page'), 'writing pages come last');
 
 // --- 2. layoutPages imposes the plan into logical booklets --------------------
 const helpers = ['bookletOrder', 'groupedBookletChunks', 'makeSheet', 'slotFor', 'blankPage',
   'imposeBookletChunks', 'layoutBooklet', 'layoutPages'].map(n => extract(plannerSrc, n)).join('\n');
+let aboutNode = null;
 const api = new Function(
   'document', '_fillerIdx', 'aboutPage', 'fillerPage', 'layoutFourUpDuplex',
   'layoutCutStack', 'tileFourUp', 'tilePages',
   helpers + '\nreturn { layoutPages, groupedBookletChunks };'
 )(doc, 0,
-  () => { const p = new FakeNode('div'); p.className = 'page about'; return p; },
+  () => {
+    aboutNode = new FakeNode('div');
+    aboutNode.className = 'page about';
+    aboutNode.querySelector('.js-title').textContent = 'About this Book';
+    return aboutNode;
+  },
   () => new FakeNode('div'), () => {}, () => {}, () => {}, () => {}
 );
 
@@ -168,6 +184,8 @@ const makeFiller = () => {
 };
 const note = api.layoutPages(out, pages, 'booklet', false, makeFiller, plan);
 assert.ok(/grouped by section/.test(note), 'status reports grouped booklets');
+assert.strictEqual(pages[1], aboutNode, 'About this Book follows How to Play in the flat order');
+assert.ok(plan[0].units.some(u => u.label === 'About this Book'), 'About is in the Introduction booklet');
 
 function collectPages(node, acc) {
   node.children.forEach(c => { if (c.classList.contains('page')) acc.push(c); collectPages(c, acc); });
@@ -182,15 +200,15 @@ function insideSheet(n) {
   return false;
 }
 assert.ok(mounted.every(insideSheet), 'no loose filler pages outside the imposed sheets');
-assert.ok(originals.size <= mounted.length);
+assert.ok(mounted.includes(aboutNode), 'About this Book is printed in the first booklet');
 const labels = [];
 function collectLabels(node) {
   node.children.forEach(c => { if (c.classList.contains('sig-label')) labels.push(c.textContent); collectLabels(c); });
 }
 collectLabels(out);
-assert.ok(labels.some(t => /^Start Here/.test(t)), 'start booklet labelled');
-assert.ok(labels.some(t => /^Adventure/.test(t)), 'adventure booklet labelled');
-assert.ok(labels.some(t => /^Reference/.test(t)), 'reference booklet labelled');
-assert.ok(out.children.filter(c => c.classList.contains('sheet')).length >= 2, 'multiple stapled booklets');
+assert.deepStrictEqual(labels,
+  ['Introduction', 'Rulebook', 'Rulebook - cont', 'Character & Quest Stuff'],
+  'exactly four whole booklets in the requested order');
+assert.ok(out.children.filter(c => c.classList.contains('sheet')).length >= 4, 'four stapled booklets');
 
 console.log('pocket dungeon order + booklet grouping: checks passed');

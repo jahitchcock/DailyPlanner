@@ -664,13 +664,15 @@
     return p;
   }
   var _gutter = false;
-  function v(x) { return state.blank || x === null || x === undefined || x === '' ? '' : esc(x); }
+  var _forceBlank = false;   // lets one page (the blank character sheet) render empty on its own
+  function blankOn() { return state.blank || _forceBlank; }
+  function v(x) { return blankOn() || x === null || x === undefined || x === '' ? '' : esc(x); }
   function field(label, value, cls) {
     return '<div class="pd-field' + (cls ? ' ' + cls : '') + '"><span class="pd-flabel">' + label + '</span><span class="pd-fval">' + value + '</span></div>';
   }
   // Stats change in play, so the printed number is the starting value in a small corner
   // "base" box; the big area is left for the current value. A start of 0 stays blank.
-  function baseVal(x) { return state.blank || x === 0 || x === null || x === undefined || x === '' ? '' : esc(x); }
+  function baseVal(x) { return blankOn() || x === 0 || x === null || x === undefined || x === '' ? '' : esc(x); }
   function baseTag(x) { return '<span class="pd-start" title="starting value"><b>' + baseVal(x) + '</b></span>'; }
   function statBox(label, base, sub) {
     return '<div class="pd-stat"><span class="pd-slabel">' + label + '</span>' + baseTag(base) +
@@ -702,7 +704,16 @@
       '</div>' +
       '<div class="pd-vitals">' + vital('Hit Points', h.maxHP) + vital('Action Points', h.maxAP) + '</div>' +
       '<div class="pd-pair pd-pts">' + statBox('Fudge Points', '', '1 per 5 slain') + statBox('Bonus Rating', '', '1 per 5 rooms') + '</div>' +
-      '<div class="pd-note">' + esc(state.blank ? 'Move \u00bd AGI (round up, min 1) · Max AP 2\u00d7WIL' : notes.join(' · ')) + '</div>';
+      '<div class="pd-note">' + esc(blankOn() ? 'Move \u00bd AGI (round up, min 1) · Max AP 2\u00d7WIL' : notes.join(' · ')) + '</div>';
+    return p;
+  }
+
+  // A fill-in character sheet for the rulebook, independent of the global blank-sheets flag.
+  function blankHeroPage() {
+    _forceBlank = true;
+    var p;
+    try { p = heroPage(); } finally { _forceBlank = false; }
+    p.querySelector('.js-title').textContent = 'Blank Character Page';
     return p;
   }
 
@@ -1377,14 +1388,14 @@
     return ch;
   }
 
-  // Print order: rules + hero to start, active play in the middle, lookup material at
-  // the back, writing pages last. `units` are the natural boundaries when a group is
-  // too big for one stapled booklet (one dungeon, one rulebook chapter, one table).
+  // Four stapled booklets, in the order the book is meant to be used: Introduction,
+  // Rulebook, Rulebook - cont, Character & Quest Stuff. Each group is one booklet and
+  // is never split by the sheets-per-booklet setting.
   var PD_GROUPS = [
-    { key: 'start', label: 'Start Here' },
-    { key: 'adventure', label: 'Adventure' },
-    { key: 'reference', label: 'Reference' },
-    { key: 'extras', label: 'Notes & Extras' }
+    { key: 'intro', label: 'Introduction' },
+    { key: 'rulebook', label: 'Rulebook' },
+    { key: 'rulebook2', label: 'Rulebook - cont' },
+    { key: 'kit', label: 'Character & Quest Stuff' }
   ];
 
   function generate(mount, layout, setStatus) {
@@ -1393,46 +1404,65 @@
     _gutter = /^booklet/.test(($('tile') || {}).value || '');
     document.body.classList.toggle('booklet-mode', _gutter);   // measure with the booklet margins (no punch strip)
     var pg = state.pages, prof = PROFS[state.prof];
-    var units = { start: [], adventure: [], reference: [], extras: [] };
+    var units = { intro: [], rulebook: [], rulebook2: [], kit: [] };
     function unit(group, label, pages) {
       if (!pages || !pages.length) return;
       pages.forEach(function (p) { mount.appendChild(p); });
       units[group].push({ label: label, pages: pages });
     }
     function one(group, label, p) { unit(group, label, [p]); }
+    var chapters = pg.book ? bookChapters() : [];
+    function chapter(group, title) {
+      var ch = chapters.filter(function (c) { return c[0] === title; })[0];
+      if (ch) unit(group, ch[0], flow(mount, ch[0], 'pd-book', ch[1]));
+    }
 
-    // Start here: the short rules and the hero sheet you keep in front of you.
-    if (pg.rules) unit('start', 'How to Play', flow(mount, 'How to Play', 'pd-rules', ruleBlocks()));
-    if (pg.hero) one('start', 'Hero', heroPage());
-    if (pg.gear) one('start', 'Trappings', gearPage());
-    if (pg.tracker) one('start', 'HP/AP Tracker', trackerPage());
-    // Active play: the path checklist, then one self-contained block per dungeon.
+    // 1. Introduction — the short rules; About this Book is added by layoutPages().
+    if (pg.rules) unit('intro', 'How to Play', flow(mount, 'How to Play', 'pd-rules', ruleBlocks()));
+
+    // 2. Rulebook — the learning chapters, then a fresh sheet to build a hero on.
+    chapter('rulebook', 'Rulebook \u00b7 Getting Started');
+    chapter('rulebook', 'Rulebook \u00b7 Creating a Hero');
+    one('rulebook', 'Blank Character Page', blankHeroPage());
+    chapter('rulebook', 'Rulebook \u00b7 Professions');
+    if (pg.prof) unit('rulebook', 'Professions', flow(mount, state.blank ? 'Profession' : prof.name, 'pd-prof', profBlocks()));
+    chapter('rulebook', 'Rulebook \u00b7 Spells');
+    if (pg.spells && (state.blank || prof.spells)) unit('rulebook', 'Spells', flow(mount, 'Spells', 'pd-spells', spellBlocks()));
+    chapter('rulebook', 'Rulebook \u00b7 Playing a Turn');
+    chapter('rulebook', 'Rulebook \u00b7 Combat');
+    chapter('rulebook', 'Rulebook \u00b7 Finishing the Turn');
+    chapter('rulebook', 'Rulebook \u00b7 Growing Stronger');
+    chapter('rulebook', 'Rulebook \u00b7 A Hero\u2019s Career');
+
+    // 3. Rulebook - cont — the first dice page carries the rolling instructions.
+    if (state.dice > 0) one('rulebook2', 'Dice Table with instructions', dicePage(mount, 0));
+    if (pg.dungen) unit('rulebook2', 'Tables', flow(mount, 'DUN-GEN Tables', 'pd-dungen', dungenBlocks()));
+    chapter('rulebook2', 'Rulebook \u00b7 Tables');
+    chapter('rulebook2', 'Rulebook \u00b7 Monster Manual');
+    if (pg.treasure) unit('rulebook2', 'Treasure', flow(mount, 'Treasure', 'pd-treasure', treasureBlocks()));
+    if (state.tome && EXP.TOME) unit('rulebook2', 'Tome of Equipment', flow(mount, 'Tome of Equipment', 'pd-tome', tomeBlocks()));
+
+    // 4. Character & Quest Stuff — everything used at the table, in play order.
     var dungeons = adventureList();
-    if (dungeons.length > 1) unit('adventure', 'Adventure Path', flow(mount, 'Adventure Path', 'pd-path', pathBlocks(dungeons)));
+    if (dungeons.length > 1) unit('kit', 'Adventure Path', flow(mount, 'Adventure Path', 'pd-path', pathBlocks(dungeons)));
+    var quests = [], logs = [], maps = [];
     dungeons.forEach(function (di) {
       var sub = dungeons.length > 1 ? (PACKAGES[di].tier && PACKAGES[di].tier !== 9 ? 'Tier ' + PACKAGES[di].tier : 'Quest') + ' \u00b7 ' + PACKAGES[di].name : '';
-      var block = [];
-      if (PACKAGES[di].quest) block = block.concat(flow(mount, 'Quest \u00b7 ' + PACKAGES[di].quest.name, 'pd-quest', questBlocks(PACKAGES[di].quest)));
-      if (pg.log) block.push(logPage(di, state.blank && dungeons.length === 1));
-      for (var i = 0; i < state.maps; i++) block.push(mapPage(mount, i, sub));
-      unit('adventure', PACKAGES[di].name, block);
+      if (PACKAGES[di].quest) quests = quests.concat(flow(mount, 'Quest \u00b7 ' + PACKAGES[di].quest.name, 'pd-quest', questBlocks(PACKAGES[di].quest)));
+      if (pg.log) logs.push(logPage(di, state.blank && dungeons.length === 1));
+      for (var i = 0; i < state.maps; i++) maps.push(mapPage(mount, i, sub));
     });
-    // Lookup material: every table and reference together at the back of the book.
-    for (var di0 = 0; di0 < state.dice; di0++) one('reference', 'Dice Table ' + (di0 + 1), dicePage(mount, di0));
-    if (pg.dungen) unit('reference', 'DUN-GEN Tables', flow(mount, 'DUN-GEN Tables', 'pd-dungen', dungenBlocks()));
-    if (pg.prof) unit('reference', state.blank ? 'Profession' : prof.name, flow(mount, state.blank ? 'Profession' : prof.name, 'pd-prof', profBlocks()));
-    if (pg.spells && (state.blank || prof.spells)) unit('reference', 'Spells', flow(mount, 'Spells', 'pd-spells', spellBlocks()));
-    if (pg.treasure) unit('reference', 'Treasure', flow(mount, 'Treasure', 'pd-treasure', treasureBlocks()));
-    if (state.tome && EXP.TOME) unit('reference', 'Tome of Equipment', flow(mount, 'Tome of Equipment', 'pd-tome', tomeBlocks()));
-    if (pg.book) bookChapters().forEach(function (ch) {
-      unit('reference', ch[0], flow(mount, ch[0], 'pd-book', ch[1]));
-    });
-
-    EXTRA_KEYS.forEach(function (k) { for (var i = 0; i < state[k]; i++) one('extras', FILLERS[k], extraPage(mount, k)); });
+    unit('kit', 'Quest', quests);
+    unit('kit', 'Dungeon Log', logs);
+    if (pg.hero) one('kit', 'Hero', heroPage());
+    if (pg.gear) one('kit', 'Trappings', gearPage());
+    if (pg.tracker) one('kit', 'Trackers', trackerPage());
+    for (var di0 = 1; di0 < state.dice; di0++) one('kit', 'Dice Table', dicePage(mount, di0));
+    unit('kit', 'Dungeon Map(s)', maps);
+    EXTRA_KEYS.forEach(function (k) { for (var i = 0; i < state[k]; i++) one('kit', FILLERS[k], extraPage(mount, k)); });
 
     var pages = [], plan = [];
     PD_GROUPS.forEach(function (g) {
-      if (!units[g.key].length) return;
       var from = pages.length;
       units[g.key].forEach(function (u) { u.pages.forEach(function (p) { pages.push(p); }); });
       plan.push({ key: g.key, label: g.label, units: units[g.key], from: from, to: pages.length });
